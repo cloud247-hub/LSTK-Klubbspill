@@ -43,6 +43,9 @@ header{background:var(--g);color:#fff;padding:18px 0 0}
 .logo img{display:block;width:100%}
 header h1{font-size:clamp(26px,6vw,38px);font-weight:800}
 header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.lang{margin-left:auto;align-self:center;margin-bottom:6px;display:flex;background:rgb(255 255 255/.16);border-radius:999px;padding:3px;flex:none}
+nav .lang button{background:transparent;color:#fff;opacity:1;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px}
+nav .lang button[aria-pressed=true]{background:#fff;color:var(--g)}
 nav{display:flex;gap:6px;margin-top:18px}
 nav button{background:transparent;color:#fff;opacity:.8;border-radius:12px 12px 0 0;flex:none;padding:0 18px}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
@@ -51,11 +54,12 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
   <div class="wrap">
     <div class="top">
       <div class="logo"><img src="logo.png" alt="Larvik &amp; Stavern Tennis"></div>
-      <div><h1>Klubbspill</h1><p>Larvik &amp; Stavern Tennis</p></div>
+      <div><h1 data-t="h1">Klubbspill</h1><p>Larvik &amp; Stavern Tennis</p></div>
     </div>
     <nav role="tablist">
-      <button role="tab" data-tab="gm" aria-selected="true">Spill</button>
-      <button role="tab" data-tab="sp" aria-selected="false">Spillere</button>
+      <button role="tab" data-tab="gm" aria-selected="true" data-t="tabGm">Spill</button>
+      <button role="tab" data-tab="sp" aria-selected="false" data-t="tabSp">Spillere</button>
+      <div class="lang" role="group" aria-label="Språk / Language"><button data-lang="no" aria-pressed="true">NO</button><button data-lang="en" aria-pressed="false">EN</button></div>
     </nav>
   </div>
 </header>
@@ -98,24 +102,24 @@ label.f input,label.f select{margin-top:4px}
 <main class="wrap">
   <section id="gm">
     <div class="card" id="setup">
-      <h2 style="font-size:22px">Nytt spill</h2>
+      <h2 style="font-size:22px" data-t="newGame">Nytt spill</h2>
       <div class="fmts" id="fmts"></div>
       <div class="sum" id="sum">
-        <div><h3>Spillere</h3><div class="sumN" id="sumN"></div><div class="sumL" id="sumL"></div></div>
+        <div><h3 data-t="players">Spillere</h3><div class="sumN" id="sumN"></div><div class="sumL" id="sumL"></div></div>
         <button class="btn" id="openPick">Endre</button>
       </div>
       <p class="mute" id="count" style="margin:10px 0"></p>
       <div class="grid3">
-        <label class="f">Telling<select id="mode"><option value="tid">På tid – games</option><option value="poeng">Poeng</option></select></label>
-        <label class="f" id="minsW">Minutter per kamp<select id="mins"><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
-        <label class="f" id="ptsW">Poeng per kamp<select id="pts"><option value="16">16</option><option value="21">21</option><option value="24">24</option><option value="32">32</option><option value="0">Fritt</option></select></label>
-        <label class="f">Baner<select id="courts"></select></label>
-        <label class="f">Runder<select id="rounds"></select></label>
-        <label class="f">Pause mellom runder<select id="pause"><option value="0">Ingen</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5">5 min</option></select></label>
+        <label class="f"><span data-t="scoring">Telling</span><select id="mode"><option value="tid" data-t="timed">På tid – games</option><option value="poeng" data-t="points">Poeng</option></select></label>
+        <label class="f" id="minsW"><span data-t="minsPer">Minutter per kamp</span><select id="mins"><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+        <label class="f" id="ptsW"><span data-t="ptsPer">Poeng per kamp</span><select id="pts"><option value="16">16</option><option value="21">21</option><option value="24">24</option><option value="32">32</option><option value="0" data-t="open">Fritt</option></select></label>
+        <label class="f"><span data-t="courts">Baner</span><select id="courts"></select></label>
+        <label class="f"><span data-t="rounds">Runder</span><select id="rounds"></select></label>
+        <label class="f"><span data-t="pauseL">Pause mellom runder</span><select id="pause"><option value="0" data-t="none">Ingen</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5">5 min</option></select></label>
       </div>
-      <p class="mute" id="rule" style="margin:10px 0 0">Vanlige games, avgjørende poeng ved 40–40.</p>
+      <p class="mute" id="rule" style="margin:10px 0 0" data-t="rule">Vanlige games, avgjørende poeng ved 40–40.</p>
       <div class="est" id="est"></div>
-      <div class="row" style="margin-top:14px"><button class="btn p" id="go">Start spillet</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn p" id="go" data-t="startGame">Start spillet</button></div>
     </div>
 
 <style>
@@ -165,27 +169,27 @@ label.f input,label.f select{margin-top:4px}
     <div id="run" hidden>
       <div class="card timer" id="timer">
         <div class="row" style="justify-content:space-between">
-          <div><div id="tRound" style="font-weight:600">Runde 1</div><div class="clock" id="tClock">12:00</div><button class="tt" id="tTest">Test lyd</button></div>
-          <div class="row"><button class="btn tb" id="tStart">Start</button><button class="btn tg" id="tReset" aria-label="Nullstill klokka">↺</button><button class="btn tg" id="tNext">Neste runde</button></div>
+          <div><div id="tRound" style="font-weight:600">Runde 1</div><div class="clock" id="tClock">12:00</div><button class="tt" id="tTest" data-t="testSound">Test lyd</button></div>
+          <div class="row"><button class="btn tb" id="tStart">Start</button><button class="btn tg" id="tReset" aria-label="Nullstill klokka" data-ta="resetClock">↺</button><button class="btn tg" id="tNext" data-t="nextRound">Neste runde</button></div>
         </div>
       </div>
       <div class="card">
         <div class="row" style="justify-content:space-between"><h2 style="font-size:22px" id="runTitle">Tabell</h2><span class="mute" id="meta"></span></div>
         <p class="mute" id="runRule" style="margin:4px 0 0"></p>
         <p class="eta" id="eta"></p>
-        <table class="lead" style="margin-top:8px"><thead><tr><th>#</th><th id="who">Spiller</th><th>K</th><th>V</th><th>+/−</th><th id="unit">Games</th></tr></thead><tbody id="lead"></tbody></table>
+        <table class="lead" style="margin-top:8px"><thead><tr><th>#</th><th id="who">Spiller</th><th data-t="colP">K</th><th data-t="colW">V</th><th>+/−</th><th id="unit">Games</th></tr></thead><tbody id="lead"></tbody></table>
       </div>
       <div id="roundsBox"></div>
       <div class="card" id="nextCard"><div class="row"><button class="btn p" id="gNext">Lag neste runde</button><span class="mute" id="nextMsg"></span></div></div>
       <div class="card" id="fairCard">
-        <h2 style="font-size:20px">Hvor rettferdig er oppsettet?</h2>
+        <h2 style="font-size:20px" data-t="fairH">Hvor rettferdig er oppsettet?</h2>
         <div class="fair" style="margin-top:12px" id="fair"></div>
-        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Vis hvem som har spilt med hvem</summary>
-          <p class="mute">Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.</p>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center" data-t="fairShow">Vis hvem som har spilt med hvem</summary>
+          <p class="mute" data-t="fairNote">Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.</p>
           <div class="scroll" id="mx"></div>
         </details>
       </div>
-      <div class="row"><button class="btn ghost" id="copy">Kopier resultater</button><button class="btn ghost" id="newG">Nytt spill</button></div>
+      <div class="row"><button class="btn ghost" id="copy" data-t="copy">Kopier resultater</button><button class="btn ghost" id="newG" data-t="newGame">Nytt spill</button></div>
       <p class="mute" id="msg"></p>
     </div>
   </section>
@@ -199,8 +203,8 @@ label.f input,label.f select{margin-top:4px}
 </style>
   <section id="sp" hidden>
     <div class="card">
-      <h2 style="font-size:22px">Klubbens spillere</h2><p class="mute" style="margin:4px 0 0">Klubblisten. Hvem som spiller velger du under Spill.</p>
-      <form class="row" id="pForm" style="margin-top:12px"><input id="pName" placeholder="Navn" style="flex:1 1 180px" autocomplete="off"><button class="btn">Legg til</button></form>
+      <h2 style="font-size:22px" data-t="clubPlayers">Klubbens spillere</h2><p class="mute" style="margin:4px 0 0" data-t="clubNote">Klubblisten. Hvem som spiller velger du under Spill.</p>
+      <form class="row" id="pForm" style="margin-top:12px"><input id="pName" placeholder="Navn" data-tp="name" style="flex:1 1 180px" autocomplete="off"><button class="btn" data-t="add">Legg til</button></form>
       <p class="mute" id="pNote"></p>
       <p class="mute" id="pCount" style="margin:10px 0 0"></p>
       <div id="pList" style="margin-top:6px"></div>
@@ -210,7 +214,7 @@ label.f input,label.f select{margin-top:4px}
 <style>
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 28px}
 </style>
-<footer>LSTK Klubbspill · <span data-ver>versjon 1.12</span> · <span data-date>oppdatert 21.12.2026</span></footer>
+<footer>LSTK Klubbspill · <span data-t="ver">versjon</span> <span data-ver>1.13</span> · <span data-t="upd">oppdatert</span> <span data-date>21.12.2026</span></footer>
 
 
 
@@ -234,11 +238,11 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 28px
 .ck span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
-  <div class="shHead"><div><h2 id="shT">Velg spillere</h2><div class="mute" id="shN"></div></div><button class="btn" id="shDone">Ferdig</button></div>
+  <div class="shHead"><div><h2 id="shT" data-t="selPlayers">Velg spillere</h2><div class="mute" id="shN"></div></div><button class="btn" id="shDone" data-t="done">Ferdig</button></div>
   <div class="shTools"><div class="wrap" style="padding:0;width:100%;display:grid;gap:8px">
-    <input id="shSearch" type="search" placeholder="Søk" autocomplete="off" aria-label="Søk etter spiller">
-    <div class="row" style="justify-content:space-between"><button class="mini" id="shNew">+ Ny spiller</button><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="mini" id="shAll">Alle</button><button class="mini" id="shNone">Ingen</button></div></div>
-    <form class="row" id="shAdd" hidden><input id="shName" placeholder="Navn på ny spiller" autocomplete="off" aria-label="Navn på ny spiller"><button class="btn">Legg til</button></form>
+    <input id="shSearch" type="search" placeholder="Søk" data-tp="search" autocomplete="off" aria-label="Søk etter spiller" data-ta="searchPl">
+    <div class="row" style="justify-content:space-between"><button class="mini" id="shNew" data-t="newPl">+ Ny spiller</button><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="mini" id="shAll" data-t="all">Alle</button><button class="mini" id="shNone" data-t="none">Ingen</button></div></div>
+    <form class="row" id="shAdd" hidden><input id="shName" placeholder="Navn på ny spiller" data-tp="newPlName" autocomplete="off" aria-label="Navn på ny spiller" data-ta="newPlName"><button class="btn" data-t="add">Legg til</button></form>
   </div></div>
   <div class="shList" id="shList"></div>
 </div>
@@ -260,16 +264,82 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||def()}catch(e){S=def()}
 // migrate older saves
 if(S.am){S.g={...S.am,fmt:'americano'};delete S.am}
-delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';
+delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';if(S.lang!=='en')S.lang='no';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const range=n=>[...Array(n).keys()];
 
+
+/* ---------- språk ---------- */
+const I18N={
+no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:'Spillere',scoring:'Telling',timed:'På tid – games',points:'Poeng',minsPer:'Minutter per kamp',ptsPer:'Poeng per kamp',open:'Fritt',courts:'Baner',rounds:'Runder',pauseL:'Pause mellom runder',none:'Ingen',
+ rule:'Vanlige games, avgjørende poeng ved 40–40.',startGame:'Start spillet',testSound:'Test lyd',resetClock:'Nullstill klokka',nextRound:'Neste runde',colP:'K',colW:'V',
+ fairH:'Hvor rettferdig er oppsettet?',fairShow:'Vis hvem som har spilt med hvem',fairNote:'Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.',copy:'Kopier resultater',
+ clubPlayers:'Klubbens spillere',clubNote:'Klubblisten. Hvem som spiller velger du under Spill.',name:'Navn',add:'Legg til',ver:'versjon',upd:'oppdatert',selPlayers:'Velg spillere',done:'Ferdig',search:'Søk',searchPl:'Søk etter spiller',newPl:'+ Ny spiller',all:'Alle',newPlName:'Navn på ny spiller',
+ f_americano:['Americano','Ny partner hver runde. Alle spiller med og mot alle så jevnt som mulig.'],
+ f_mexicano:['Mexicano','Lagene settes etter tabellen hver runde: 1 og 4 mot 2 og 3. Jevne kamper.'],
+ f_lag:['Lag-Americano','Faste par som møter alle de andre parene.'],
+ f_ladder:['Opp og ned','Vinnerne går opp en bane, taperne ned. Ny partner hver runde. Bane 1 er toppen.'],
+ f_single:['Singel – alle mot alle','Hver spiller møter alle de andre én gang.'],
+ f_sladder:['Singel opp og ned','Vinneren går opp en bane, taperen ned. Bane 1 er toppen.'],
+ nSel:n=>n?`${n} valgt`:'Ingen valgt',sumL0:'Trykk Endre for å velge hvem som spiller.',edit:'Endre',choose:'Velg',
+ need3:'Trenger minst 3 spillere.',need4:'Trenger minst 4 spillere.',needSl:'Singel opp og ned trenger et partall spillere (2 per bane).',needLag:'Lag-Americano trenger et partall spillere.',needLad:'Opp og ned trenger 4 spillere per bane (4, 8, 12, 16 …).',
+ rLag:' (alle par møtes)',rSingle:' (alle møter alle)',rAll:' (alle med alle)',rLag2:' (alle par møtes to ganger)',
+ count:(n,per,sit)=>`${n} spillere · ${per} ${per>1?'baner':'bane'}${sit?` · ${sit} står over per runde (roterer)`:''}`,
+ hr:'t',
+ est:o=>`<b>ca. ${o.dur}</b><span>${o.r} runder × ${o.tid?o.mins+' min':'ca. '+o.dur1+(o.pts?'':' (anslått)')}${o.pause?` + ${o.pause} min pause mellom`:''} · ferdig ca. kl. ${o.clock} om dere starter nå${o.tid?'':' · anslått 30 sek per poeng'}</span>`,
+ unitG:'Games',unitP:'Poeng',pair:'Par',player:'Spiller',roundOf:(a,b)=>`Runde ${a} av ${b}`,matchesDone:(d,t)=>`${d} av ${t} kamper ferdig`,
+ allDone:'Alle runder er ferdige',eta:(d,c)=>`Igjen ca. ${d} · ferdig ca. kl. ${c}`,court:n=>`Bane ${n}`,team:n=>`lag ${n}`,plusPt:'+ poeng',deciding:'Avgjørende',undo:'Angre siste poeng',
+ tieQ:'Uavgjort – hvem går opp?',round:n=>`Runde ${n}`,minGames:m=>`${m} min · games`,nPts:p=>`${p} poeng`,sitting:'Står over: ',
+ ruleLad:'Rangert på seire, deretter games.',ruleMex:'Neste runde settes etter tabellen: 1 og 4 mot 2 og 3 på hver bane.',
+ lastPlayed:'Siste runde er spilt.',fillAll:'Fyll inn resultatet på alle baner først.',pickTie:'Velg hvem som går opp ved uavgjort.',makeRound:n=>`Lag runde ${n}`,
+ fair:(pd,fc,rep,pairs)=>[`${pd}/${pairs}`,'par har spilt på lag',`${fc}/${pairs}`,'par har møtt hverandre',rep,'par på lag mer enn én gang'],fairSit:'runder over per spiller',
+ copyLine:(i,n,p,u,d,v)=>`${i}. ${n} – ${p} ${u} (${d}, ${v} seire)`,uG:'games',uP:'poeng',copied:'Resultatene er kopiert.',copyFail:'Kunne ikke kopiere her.',
+ timeUp:'Tid ute!',stopSound:'Stopp lyd',pause:'Pause',resume:'Fortsett',start:'Start',noMore:'Ingen flere runder',
+ ofSel:(a,b)=>`${a} av ${b} valgt`,noHits:'Ingen treff.',noPlayers:'Ingen spillere ennå. Trykk «+ Ny spiller».',
+ sampleNote:'Eksempelspillere – slett dem og legg inn klubbens egne.',nPlayers:n=>`${n} spillere`,delPl:p=>`Slett ${p} fra klubblisten`,club:'Larvik & Stavern Tennis'},
+en:{h1:'Club play',tabGm:'Play',tabSp:'Players',newGame:'New game',players:'Players',scoring:'Scoring',timed:'Timed – games',points:'Points',minsPer:'Minutes per match',ptsPer:'Points per match',open:'Open',courts:'Courts',rounds:'Rounds',pauseL:'Break between rounds',none:'None',
+ rule:'Regular games, deciding point at 40–40.',startGame:'Start game',testSound:'Test sound',resetClock:'Reset clock',nextRound:'Next round',colP:'P',colW:'W',
+ fairH:'How fair is the schedule?',fairShow:'Show who has partnered whom',fairNote:'The number shows how many times two players have been partners. Red cells: never partners.',copy:'Copy results',
+ clubPlayers:'Club players',clubNote:'The club roster. Choose who plays under Play.',name:'Name',add:'Add',ver:'version',upd:'updated',selPlayers:'Select players',done:'Done',search:'Search',searchPl:'Search for player',newPl:'+ New player',all:'All',newPlName:'New player’s name',
+ f_americano:['Americano','New partner every round. Everyone plays with and against everyone as evenly as possible.'],
+ f_mexicano:['Mexicano','Teams are set from the standings each round: 1 and 4 vs 2 and 3. Close matches.'],
+ f_lag:['Team Americano','Fixed pairs that play every other pair.'],
+ f_ladder:['Up and down','Winners move up a court, losers down. New partner every round. Court 1 is the top.'],
+ f_single:['Singles – round robin','Every player meets everyone else once.'],
+ f_sladder:['Singles up and down','The winner moves up a court, the loser down. Court 1 is the top.'],
+ nSel:n=>n?`${n} selected`:'None selected',sumL0:'Tap Choose to pick who is playing.',edit:'Edit',choose:'Choose',
+ need3:'Needs at least 3 players.',need4:'Needs at least 4 players.',needSl:'Singles up and down needs an even number of players (2 per court).',needLag:'Team Americano needs an even number of players.',needLad:'Up and down needs 4 players per court (4, 8, 12, 16 …).',
+ rLag:' (all pairs meet)',rSingle:' (everyone meets everyone)',rAll:' (everyone with everyone)',rLag2:' (all pairs meet twice)',
+ count:(n,per,sit)=>`${n} players · ${per} ${per>1?'courts':'court'}${sit?` · ${sit} sitting out per round (rotating)`:''}`,
+ hr:'h',
+ est:o=>`<b>approx. ${o.dur}</b><span>${o.r} rounds × ${o.tid?o.mins+' min':'approx. '+o.dur1+(o.pts?'':' (estimated)')}${o.pause?` + ${o.pause} min break between`:''} · done around ${o.clock} if you start now${o.tid?'':' · estimated 30 sec per point'}</span>`,
+ unitG:'Games',unitP:'Points',pair:'Pair',player:'Player',roundOf:(a,b)=>`Round ${a} of ${b}`,matchesDone:(d,t)=>`${d} of ${t} matches done`,
+ allDone:'All rounds finished',eta:(d,c)=>`About ${d} left · done around ${c}`,court:n=>`Court ${n}`,team:n=>`team ${n}`,plusPt:'+ point',deciding:'Deciding point',undo:'Undo last point',
+ tieQ:'Draw – who moves up?',round:n=>`Round ${n}`,minGames:m=>`${m} min · games`,nPts:p=>`${p} points`,sitting:'Sitting out: ',
+ ruleLad:'Ranked by wins, then games.',ruleMex:'The next round is set from the standings: 1 and 4 vs 2 and 3 on each court.',
+ lastPlayed:'The last round has been played.',fillAll:'Enter the result on all courts first.',pickTie:'Choose who moves up after a draw.',makeRound:n=>`Create round ${n}`,
+ fair:(pd,fc,rep,pairs)=>[`${pd}/${pairs}`,'pairs have been partners',`${fc}/${pairs}`,'pairs have faced each other',rep,'pairs partnered more than once'],fairSit:'rounds sitting out per player',
+ copyLine:(i,n,p,u,d,v)=>`${i}. ${n} – ${p} ${u} (${d}, ${v} wins)`,uG:'games',uP:'points',copied:'Results copied.',copyFail:'Could not copy here.',
+ timeUp:'Time’s up!',stopSound:'Stop sound',pause:'Pause',resume:'Resume',start:'Start',noMore:'No more rounds',
+ ofSel:(a,b)=>`${a} of ${b} selected`,noHits:'No matches.',noPlayers:'No players yet. Tap “+ New player”.',
+ sampleNote:'Sample players – delete them and add your club’s own.',nPlayers:n=>`${n} players`,delPl:p=>`Delete ${p} from the club list`,club:'Larvik & Stavern Tennis'}
+};
+const t=(k,...a)=>{const v=(I18N[S.lang]||I18N.no)[k];return typeof v==='function'?v(...a):v};
+function applyLang(){
+  document.documentElement.lang=S.lang==='en'?'en':'no';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.lang===S.lang)return;S.lang=b.dataset.lang;save();applyLang();renderP();renderGame();if(!$('sheet').hidden)renderSheet()};
+
 /* ---------- tabs ---------- */
-function tab(t){S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['gm','sp'].forEach(x=>$(x).hidden=x!==t);save()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function tab(t){S.tab=t;document.querySelectorAll('nav [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['gm','sp'].forEach(x=>$(x).hidden=x!==t);save()}
+document.querySelectorAll('nav [role=tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 
 /* ---------- generators ---------- */
 function buildAmericano(n,per,rounds){
@@ -330,26 +400,26 @@ const dynamic=f=>f==='mexicano'||isLadder(f);
 /* ---------- tidsanslag ---------- */
 // Spill på tid: minutter per runde. Poeng: ca. 30 sek per poeng.
 const roundMin=(mode,mins,pts)=>mode==='tid'?mins:(pts||24)*.5;
-const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60);return (h?h+' t ':'')+(m%60||!h?m%60+' min':'')};
+const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60);return (h?h+' '+t('hr')+' ':'')+(m%60||!h?m%60+' min':'')};
 const clockAt=m=>{const d=new Date(Date.now()+m*60000);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 /* ---------- setup ---------- */
 function renderEst(tid,per1,totalMin){
-  $('est').innerHTML=`<b>ca. ${fmtDur(totalMin)}</b><span>${S.rounds} runder × ${tid?S.mins+' min':'ca. '+fmtDur(per1)+(S.pts?'':' (anslått)')}${S.pause?` + ${S.pause} min pause mellom`:''} · ferdig ca. kl. ${clockAt(totalMin)} om dere starter nå${tid?'':' · anslått 30 sek per poeng'}</span>`;
+  $('est').innerHTML=t('est',{dur:fmtDur(totalMin),r:S.rounds,tid,mins:S.mins,dur1:fmtDur(per1),pts:S.pts,pause:S.pause,clock:clockAt(totalMin)});
 }
 function need(f,n){
-  if(f==='single')return n<3?'Trenger minst 3 spillere.':'';
-  if(f==='sladder')return n<4?'Trenger minst 4 spillere.':n%2?'Singel opp og ned trenger et partall spillere (2 per bane).':'';
-  if(n<4)return 'Trenger minst 4 spillere.';
-  if(f==='lag'&&n%2)return 'Lag-Americano trenger et partall spillere.';
-  if(f==='ladder'&&n%4)return 'Opp og ned trenger 4 spillere per bane (4, 8, 12, 16 …).';
+  if(f==='single')return n<3?t('need3'):'';
+  if(f==='sladder')return n<4?t('need4'):n%2?t('needSl'):'';
+  if(n<4)return t('need4');
+  if(f==='lag'&&n%2)return t('needLag');
+  if(f==='ladder'&&n%4)return t('needLad');
   return '';
 }
 function renderSetup(){
-  $('fmts').innerHTML=Object.entries(FMTS).map(([k,v])=>`<button class="fmt" data-f="${k}" aria-pressed="${S.fmt===k}"><i>${v.s?'Single':'Double'}</i><b>${v.n}</b><span>${v.d}</span></button>`).join('');
+  $('fmts').innerHTML=Object.entries(FMTS).map(([k,v])=>`<button class="fmt" data-f="${k}" aria-pressed="${S.fmt===k}"><i>${v.s?'Single':'Double'}</i><b>${t('f_'+k)[0]}</b><span>${t('f_'+k)[1]}</span></button>`).join('');
   const sel=S.players.filter(p=>S.pick.includes(p)).sort((a,b)=>a.localeCompare(b,'nb'));
-  $('sumN').textContent=sel.length?`${sel.length} valgt`:'Ingen valgt';
-  $('sumL').textContent=sel.length?sel.join(', '):'Trykk Endre for å velge hvem som spiller.';
-  $('openPick').textContent=sel.length?'Endre':'Velg';
+  $('sumN').textContent=t('nSel',sel.length);
+  $('sumL').textContent=sel.length?sel.join(', '):t('sumL0');
+  $('openPick').textContent=sel.length?t('edit'):t('choose');
   const f=S.fmt,n=S.pick.length,pc=perCourt(f),maxC=Math.max(1,Math.floor(n/pc));
   if(S.courts>maxC)S.courts=maxC;
   const courts=isLadder(f)?maxC:S.courts;
@@ -362,12 +432,12 @@ function renderSetup(){
   else{full=null;opts=[3,4,5,6,7,8,9,10,12,15]}
   opts=[...new Set(opts)].filter(x=>x>0&&(full==null||x<=(f==='lag'?full*2:full))).sort((a,b)=>a-b);
   if(!opts.includes(S.rounds))S.rounds=full||6;
-  $('rounds').innerHTML=opts.map(r=>`<option value="${r}" ${r==S.rounds?'selected':''}>${r}${r===full?(f==='lag'?' (alle par møtes)':f==='single'?' (alle møter alle)':' (alle med alle)'):f==='lag'&&r===full*2?' (alle par møtes to ganger)':''}</option>`).join('');
+  $('rounds').innerHTML=opts.map(r=>`<option value="${r}" ${r==S.rounds?'selected':''}>${r}${r===full?(f==='lag'?t('rLag'):f==='single'?t('rSingle'):t('rAll')):f==='lag'&&r===full*2?t('rLag2'):''}</option>`).join('');
   $('mode').value=S.mode;$('mins').value=S.mins;$('pts').value=S.pts;
   const tid=S.mode==='tid';$('minsW').hidden=!tid;$('ptsW').hidden=tid;$('rule').hidden=!tid;
   const w=need(f,n),per=Math.min(courts,Math.floor(n/pc)),sit=f==='americano'||f==='mexicano'?n-per*4:0;
   const per1=roundMin(S.mode,S.mins,S.pts),totalMin=S.rounds*per1+Math.max(0,S.rounds-1)*S.pause;
-  $('count').innerHTML=w?`<span class="warn">${n} valgt – ${w}</span>`:`${n} spillere · ${per} ${per>1?'baner':'bane'}${sit?` · ${sit} står over per runde (roterer)`:''}`;
+  $('count').innerHTML=w?`<span class="warn">${t('nSel',n)} – ${w}</span>`:t('count',n,per,sit);
   $('pause').value=S.pause;
   $('est').hidden=!!w;
   renderEst(tid,per1,totalMin);
@@ -407,10 +477,10 @@ function ranked(g=S.g){
 }
 function renderLead(){
   const g=S.g,rows=ranked();
-  $('unit').textContent=isTid()?'Games':'Poeng';$('who').textContent=g.fmt==='lag'?'Par':'Spiller';
+  $('unit').textContent=isTid()?t('unitG'):t('unitP');$('who').textContent=g.fmt==='lag'?t('pair'):t('player');
   $('lead').innerHTML=rows.map((r,i)=>`<tr class="${i===0&&(r.p||r.v)?'gold':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.k}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="pts">${r.p}</td></tr>`).join('');
   const done=g.rounds.reduce((s,r)=>s+r.m.filter(m=>m.sa!==''&&m.sb!=='').length,0),tot=g.rounds.reduce((s,r)=>s+r.m.length,0);
-  $('meta').textContent=dynamic(g.fmt)?`Runde ${g.rounds.length} av ${g.target}`:`${done} av ${tot} kamper ferdig`;
+  $('meta').textContent=dynamic(g.fmt)?t('roundOf',g.rounds.length,g.target):t('matchesDone',done,tot);
   renderNext();renderEta();
 }
 function renderEta(){
@@ -418,31 +488,31 @@ function renderEta(){
   let left;
   if(g.mode==='tid'){const t=g.timer,cur=tLeft()/60000;left=cur+(total-t.r-1)*(rm+pause)}
   else{const done=g.rounds.filter(r=>r.m.every(m=>m.sa!==''&&m.sb!=='')).length;left=(total-done)*rm+Math.max(0,total-done-1)*pause}
-  $('eta').textContent=left<=0.05?'Alle runder er ferdige':`Igjen ca. ${fmtDur(Math.max(1,left))} · ferdig ca. kl. ${clockAt(left)}`;
+  $('eta').textContent=left<=0.05?t('allDone'):t('eta',fmtDur(Math.max(1,left)),clockAt(left));
 }
 
 /* ---------- rounds ---------- */
 const PTS=['0','15','30','40'];
 function matchHTML(ri,mi){
-  const g=S.g,m=g.rounds[ri].m[mi],nm=i=>esc(g.names[i]),pa=m.pa|0,pb=m.pb|0,u=isTid()?'Games':'Poeng';
+  const g=S.g,m=g.rounds[ri].m[mi],nm=i=>esc(g.names[i]),pa=m.pa|0,pb=m.pb|0,u=isTid()?t('unitG'):t('unitP');
   const tie=isLadder(g.fmt)&&m.sa!==''&&m.sa===m.sb,tn=t=>t.map(nm).join(' &amp; ');
-  return `<div class="match" id="m-${ri}-${mi}"><div class="court">Bane ${mi+1}</div>
+  return `<div class="match" id="m-${ri}-${mi}"><div class="court">${t('court',mi+1)}</div>
     <div class="team">${m.a.map(nm).join('<br>')}</div>
-    <div class="sc"><input inputmode="numeric" aria-label="${u} lag 1" data-r="${ri}" data-m="${mi}" data-s="a" value="${m.sa}"><span>–</span><input inputmode="numeric" aria-label="${u} lag 2" data-r="${ri}" data-m="${mi}" data-s="b" value="${m.sb}"></div>
+    <div class="sc"><input inputmode="numeric" aria-label="${u} ${t('team',1)}" data-r="${ri}" data-m="${mi}" data-s="a" value="${m.sa}"><span>–</span><input inputmode="numeric" aria-label="${u} ${t('team',2)}" data-r="${ri}" data-m="${mi}" data-s="b" value="${m.sb}"></div>
     <div class="team r">${m.b.map(nm).join('<br>')}</div>
-    ${isTid()?`<div class="pt"><button data-pt="a" data-r="${ri}" data-m="${mi}">+ poeng</button><div class="cur">${PTS[pa]}–${PTS[pb]}${pa===3&&pb===3?'<small>Avgjørende</small>':''}</div><button data-pt="b" data-r="${ri}" data-m="${mi}">+ poeng</button><button class="undo" data-undo="1" data-r="${ri}" data-m="${mi}" aria-label="Angre siste poeng">↶</button></div>`:''}
-    ${tie?`<div class="tie">Uavgjort – hvem går opp? <button data-win="a" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='a'}">${tn(m.a)}</button><button data-win="b" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='b'}">${tn(m.b)}</button></div>`:''}
+    ${isTid()?`<div class="pt"><button data-pt="a" data-r="${ri}" data-m="${mi}">${t('plusPt')}</button><div class="cur">${PTS[pa]}–${PTS[pb]}${pa===3&&pb===3?`<small>${t('deciding')}</small>`:''}</div><button data-pt="b" data-r="${ri}" data-m="${mi}">${t('plusPt')}</button><button class="undo" data-undo="1" data-r="${ri}" data-m="${mi}" aria-label="${t('undo')}">↶</button></div>`:''}
+    ${tie?`<div class="tie">${t('tieQ')} <button data-win="a" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='a'}">${tn(m.a)}</button><button data-win="b" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='b'}">${tn(m.b)}</button></div>`:''}
   </div>`;
 }
 function roundHTML(ri){
   const g=S.g,r=g.rounds[ri],nm=i=>esc(g.names[i]);
-  return `<div class="card round" id="r-${ri}"><h3>Runde ${ri+1}<span class="mute">${isTid()?g.mins+' min · games':g.pts?g.pts+' poeng':'fritt'}</span></h3>${r.m.map((_,mi)=>matchHTML(ri,mi)).join('')}${r.sit.length?`<div class="sit">Står over: ${r.sit.map(nm).join(', ')}</div>`:''}</div>`;
+  return `<div class="card round" id="r-${ri}"><h3>${t('round',ri+1)}<span class="mute">${isTid()?t('minGames',g.mins):g.pts?t('nPts',g.pts):t('open').toLowerCase()}</span></h3>${r.m.map((_,mi)=>matchHTML(ri,mi)).join('')}${r.sit.length?`<div class="sit">${t('sitting')}${r.sit.map(nm).join(', ')}</div>`:''}</div>`;
 }
 function renderGame(){
   const g=S.g;$('setup').hidden=!!g;$('run').hidden=!g;
   if(!g){stopTick();renderSetup();return}
-  $('runTitle').textContent=FMTS[g.fmt].n;
-  $('runRule').textContent=isLadder(g.fmt)?'Rangert på seire, deretter games.':g.fmt==='mexicano'?'Neste runde settes etter tabellen: 1 og 4 mot 2 og 3 på hver bane.':'';
+  $('runTitle').textContent=t('f_'+g.fmt)[0];
+  $('runRule').textContent=isLadder(g.fmt)?t('ruleLad'):g.fmt==='mexicano'?t('ruleMex'):'';
   $('timer').hidden=!isTid();
   $('roundsBox').innerHTML=g.rounds.map((_,ri)=>roundHTML(ri)).join('');
   $('fairCard').hidden=g.fmt!=='americano';
@@ -451,15 +521,15 @@ function renderGame(){
 }
 function canNext(){
   const g=S.g;if(!dynamic(g.fmt))return {ok:false};
-  if(g.rounds.length>=g.target)return {ok:false,msg:'Siste runde er spilt.'};
+  if(g.rounds.length>=g.target)return {ok:false,msg:t('lastPlayed')};
   const last=g.rounds[g.rounds.length-1].m;
-  if(last.some(m=>m.sa===''||m.sb===''))return {ok:false,msg:'Fyll inn resultatet på alle baner først.'};
-  if(isLadder(g.fmt)&&last.some(m=>!winner(m)))return {ok:false,msg:'Velg hvem som går opp ved uavgjort.'};
+  if(last.some(m=>m.sa===''||m.sb===''))return {ok:false,msg:t('fillAll')};
+  if(isLadder(g.fmt)&&last.some(m=>!winner(m)))return {ok:false,msg:t('pickTie')};
   return {ok:true};
 }
 function renderNext(){
   const g=S.g;$('nextCard').hidden=!dynamic(g.fmt);if(!dynamic(g.fmt))return;
-  const c=canNext();$('gNext').disabled=!c.ok;$('gNext').textContent=`Lag runde ${g.rounds.length+1}`;$('nextMsg').textContent=c.msg||'';
+  const c=canNext();$('gNext').disabled=!c.ok;$('gNext').textContent=t('makeRound',g.rounds.length+1);$('nextMsg').textContent=c.msg||'';
   if(g.rounds.length>=g.target)$('gNext').hidden=true;else $('gNext').hidden=false;
 }
 function addRound(){
@@ -498,14 +568,15 @@ function renderFair(){
   let pairs=0,pd=0,fc=0,rep=0;
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){pairs++;if(P[i][j])pd++;if(O[i][j])fc++;if(P[i][j]>1)rep++}
   const sMin=Math.min(...sat),sMax=Math.max(...sat);
-  $('fair').innerHTML=`<div><b>${pd}/${pairs}</b>par har spilt på lag</div><div><b>${fc}/${pairs}</b>par har møtt hverandre</div><div><b>${rep}</b>par på lag mer enn én gang</div>${sMax?`<div><b>${sMin===sMax?sMax:sMin+'–'+sMax}</b>runder over per spiller</div>`:''}`;
+  const F=t('fair',pd,fc,rep,pairs);
+  $('fair').innerHTML=`<div><b>${F[0]}</b>${F[1]}</div><div><b>${F[2]}</b>${F[3]}</div><div><b>${F[4]}</b>${F[5]}</div>${sMax?`<div><b>${sMin===sMax?sMax:sMin+'–'+sMax}</b>${t('fairSit')}</div>`:''}`;
   const ini=s=>esc(s.slice(0,2));
   $('mx').innerHTML=`<table class="mx"><tr><th></th>${g.names.map(x=>`<th title="${esc(x)}">${ini(x)}</th>`).join('')}</tr>${g.names.map((x,i)=>`<tr><th title="${esc(x)}">${ini(x)}</th>${g.names.map((_,j)=>i===j?'<td class="d"></td>':`<td class="${P[i][j]?'':'z'}">${P[i][j]||''}</td>`).join('')}</tr>`).join('')}</table>`;
 }
 $('copy').onclick=async()=>{
-  const g=S.g,u=isTid()?'games':'poeng';
-  const txt=`${FMTS[g.fmt].n} – Larvik & Stavern Tennis\n`+ranked().map((r,i)=>`${i+1}. ${r.n} – ${r.p} ${u} (${r.d>0?'+':''}${r.d}, ${r.v} seire)`).join('\n');
-  try{await navigator.clipboard.writeText(txt);$('msg').textContent='Resultatene er kopiert.'}catch(e){$('msg').textContent='Kunne ikke kopiere her.'}
+  const g=S.g,u=isTid()?t('uG'):t('uP');
+  const txt=`${t('f_'+g.fmt)[0]} – ${t('club')}\n`+ranked().map((r,i)=>t('copyLine',i+1,r.n,r.p,u,(r.d>0?'+':'')+r.d,r.v)).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent=t('copied')}catch(e){$('msg').textContent=t('copyFail')}
 };
 
 /* ---------- timer ---------- */
@@ -536,13 +607,13 @@ let lock=null;
 async function keepAwake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.g&&S.g.timer&&S.g.timer.endAt){keepAwake(true);tick()}});
 function drawT(){
-  const g=S.g,t=T(),l=tLeft(),s=Math.ceil(l/1000),out=l===0,total=dynamic(g.fmt)?g.target:g.rounds.length;
-  $('tClock').textContent=out?'Tid ute!':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-  $('tRound').textContent=`Runde ${t.r+1} av ${total}`;
-  $('tStart').textContent=ringing?'Stopp lyd':t.endAt?'Pause':l<g.mins*60000&&!out?'Fortsett':'Start';$('tStart').disabled=out&&!ringing;$('tStart').classList.toggle('ring',ringing);
+  const g=S.g,tm=T(),l=tLeft(),s=Math.ceil(l/1000),out=l===0,total=dynamic(g.fmt)?g.target:g.rounds.length;
+  $('tClock').textContent=out?t('timeUp'):`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('tRound').textContent=t('roundOf',tm.r+1,total);
+  $('tStart').textContent=ringing?t('stopSound'):tm.endAt?t('pause'):l<g.mins*60000&&!out?t('resume'):t('start');$('tStart').disabled=out&&!ringing;$('tStart').classList.toggle('ring',ringing);
   $('timer').classList.toggle('out',out);
-  $('tNext').disabled=t.r>=total-1;
-  document.querySelectorAll('.round').forEach((el,i)=>el.classList.toggle('now',i===t.r));
+  $('tNext').disabled=tm.r>=total-1;
+  document.querySelectorAll('.round').forEach((el,i)=>el.classList.toggle('now',i===tm.r));
 }
 function tick(){
   const t=T(),l=tLeft();
@@ -562,16 +633,16 @@ function resetT(){stopAlarm();const t=T();stopTick();keepAwake(false);Object.ass
 $('tReset').onclick=resetT;
 $('tTest').onclick=()=>{unlockSound();setTimeout(()=>sound('end'),150)};
 $('tNext').onclick=()=>{
-  const g=S.g,t=T();
-  if(t.r+1>=g.rounds.length){const c=canNext();if(!c.ok){$('tRound').textContent=c.msg||'Ingen flere runder';return}addRound()}
-  t.r++;resetT();scrollToRound(t.r);
+  const g=S.g,tm=T();
+  if(tm.r+1>=g.rounds.length){const c=canNext();if(!c.ok){$('tRound').textContent=c.msg||t('noMore');return}addRound()}
+  tm.r++;resetT();scrollToRound(tm.r);
 };
 
 /* ---------- spillervelger ---------- */
 function renderSheet(){
   const q=$('shSearch').value.trim().toLowerCase(),list=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb')).filter(p=>!q||p.toLowerCase().includes(q));
-  $('shN').textContent=`${S.pick.length} av ${S.players.length} valgt`;
-  $('shList').innerHTML=list.length?list.map(p=>`<button class="ck" data-p="${esc(p)}" aria-pressed="${S.pick.includes(p)}"><span>${esc(p)}</span></button>`).join(''):`<p class="mute" style="padding:16px 4px">${S.players.length?'Ingen treff.':'Ingen spillere ennå. Trykk «+ Ny spiller».'}</p>`;
+  $('shN').textContent=t('ofSel',S.pick.length,S.players.length);
+  $('shList').innerHTML=list.length?list.map(p=>`<button class="ck" data-p="${esc(p)}" aria-pressed="${S.pick.includes(p)}"><span>${esc(p)}</span></button>`).join(''):`<p class="mute" style="padding:16px 4px">${S.players.length?t('noHits'):t('noPlayers')}</p>`;
 }
 function openSheet(){$('sheet').hidden=false;document.body.style.overflow='hidden';$('shSearch').value='';$('shAdd').hidden=true;renderSheet()}
 function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';renderSetup();renderP()}
@@ -580,7 +651,7 @@ $('sum').onclick=openSheet;
 $('shDone').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 $('shSearch').oninput=renderSheet;
-$('shList').onclick=e=>{const b=e.target.closest('.ck');if(!b)return;const p=b.dataset.p;S.pick=S.pick.includes(p)?S.pick.filter(x=>x!==p):[...S.pick,p];b.setAttribute('aria-pressed',S.pick.includes(p));$('shN').textContent=`${S.pick.length} av ${S.players.length} valgt`;save()};
+$('shList').onclick=e=>{const b=e.target.closest('.ck');if(!b)return;const p=b.dataset.p;S.pick=S.pick.includes(p)?S.pick.filter(x=>x!==p):[...S.pick,p];b.setAttribute('aria-pressed',S.pick.includes(p));$('shN').textContent=t('ofSel',S.pick.length,S.players.length);save()};
 $('shAll').onclick=()=>{const q=$('shSearch').value.trim().toLowerCase(),vis=S.players.filter(p=>!q||p.toLowerCase().includes(q));S.pick=[...new Set([...S.pick,...vis])];save();renderSheet()};
 $('shNone').onclick=()=>{S.pick=[];save();renderSheet()};
 $('shNew').onclick=()=>{$('shAdd').hidden=!$('shAdd').hidden;if(!$('shAdd').hidden)$('shName').focus()};
@@ -588,15 +659,15 @@ $('shAdd').onsubmit=e=>{e.preventDefault();const v=$('shName').value.trim();if(!
 
 /* ---------- spillere ---------- */
 function renderP(){
-  $('pNote').textContent=S.sample?'Eksempelspillere – slett dem og legg inn klubbens egne.':'';$('pNote').hidden=!S.sample;
+  $('pNote').textContent=S.sample?t('sampleNote'):'';$('pNote').hidden=!S.sample;
   const sorted=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb'));
-  $('pCount').textContent=`${S.players.length} spillere`;
-  $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><button class="del" data-p="${esc(p)}" aria-label="Slett ${esc(p)} fra klubblisten">×</button></div>`).join('');
+  $('pCount').textContent=t('nPlayers',S.players.length);
+  $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><button class="del" data-p="${esc(p)}" aria-label="${esc(t('delPl',p))}">×</button></div>`).join('');
 }
 $('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;S.players=S.players.filter(x=>x!==p);S.pick=S.pick.filter(x=>x!==p);save();renderP();renderSetup()};
 $('pForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(!v||S.players.includes(v))return;S.sample=false;S.players.push(v);$('pName').value='';save();renderP();renderSetup()};
 
-renderP();renderGame();tab(S.tab);
+applyLang();renderP();renderGame();tab(S.tab);
 setInterval(()=>{if(S.g)renderEta();else{const tid=S.mode==='tid',p1=roundMin(S.mode,S.mins,S.pts);renderEst(tid,p1,S.rounds*p1+Math.max(0,S.rounds-1)*S.pause)}},30000);
 }
 </script>
