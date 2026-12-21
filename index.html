@@ -214,7 +214,7 @@ label.f input,label.f select{margin-top:4px}
 <style>
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 28px}
 </style>
-<footer>LSTK Klubbspill · <span data-t="ver">versjon</span> <span data-ver>1.13</span> · <span data-t="upd">oppdatert</span> <span data-date>21.12.2026</span></footer>
+<footer>LSTK Klubbspill · <span data-t="ver">versjon</span> <span data-ver>1.14</span> · <span data-t="upd">oppdatert</span> <span data-date>21.12.2026</span></footer>
 
 
 
@@ -249,6 +249,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 28px
 <script>
 {
 const KEY='lst-app-v1';
+// Kun brukt for å rydde bort eksempelspillere fra eldre versjoner
 const SAMPLE=['Anders','Berit','Camilla','Daniel','Eirik','Frida','Geir','Hanne','Ingrid','Jonas','Kari','Lars'];
 const FMTS={
   americano:{n:'Americano',d:'Ny partner hver runde. Alle spiller med og mot alle så jevnt som mulig.'},
@@ -259,12 +260,14 @@ const FMTS={
   sladder:{n:'Singel opp og ned',d:'Vinneren går opp en bane, taperen ned. Bane 1 er toppen.',s:1}
 };
 const isSingle=f=>!!(FMTS[f]&&FMTS[f].s),isLadder=f=>f==='ladder'||f==='sladder',perCourt=f=>isSingle(f)?2:4;
-const def=()=>({tab:'gm',players:SAMPLE.slice(0,10),sample:true,pick:SAMPLE.slice(0,8),fmt:'americano',courts:2,pts:24,rounds:7,mode:'tid',mins:12,g:null});
+const def=()=>({tab:'gm',players:[],pick:[],fmt:'americano',courts:2,pts:24,rounds:7,mode:'tid',mins:12,g:null});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||def()}catch(e){S=def()}
 // migrate older saves
 if(S.am){S.g={...S.am,fmt:'americano'};delete S.am}
-delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';if(S.lang!=='en')S.lang='no';
+delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';
+// fjern gamle eksempelspillere fra tidligere versjoner
+if(S.sample){const sm=new Set(SAMPLE);S.players=S.players.filter(p=>!sm.has(p));S.pick=S.pick.filter(p=>!sm.has(p));delete S.sample;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(S.lang!=='en')S.lang='no';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -277,14 +280,14 @@ const I18N={
 no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:'Spillere',scoring:'Telling',timed:'På tid – games',points:'Poeng',minsPer:'Minutter per kamp',ptsPer:'Poeng per kamp',open:'Fritt',courts:'Baner',rounds:'Runder',pauseL:'Pause mellom runder',none:'Ingen',
  rule:'Vanlige games, avgjørende poeng ved 40–40.',startGame:'Start spillet',testSound:'Test lyd',resetClock:'Nullstill klokka',nextRound:'Neste runde',colP:'K',colW:'V',
  fairH:'Hvor rettferdig er oppsettet?',fairShow:'Vis hvem som har spilt med hvem',fairNote:'Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.',copy:'Kopier resultater',
- clubPlayers:'Klubbens spillere',clubNote:'Klubblisten. Hvem som spiller velger du under Spill.',name:'Navn',add:'Legg til',ver:'versjon',upd:'oppdatert',selPlayers:'Velg spillere',done:'Ferdig',search:'Søk',searchPl:'Søk etter spiller',newPl:'+ Ny spiller',all:'Alle',newPlName:'Navn på ny spiller',
+ clubPlayers:'Klubbens spillere',clubNote:'Klubblisten lagres på denne enheten. Hvem som spiller velger du under Spill.',emptyClub:'Ingen spillere ennå. Skriv inn et navn over.',name:'Navn',add:'Legg til',ver:'versjon',upd:'oppdatert',selPlayers:'Velg spillere',done:'Ferdig',search:'Søk',searchPl:'Søk etter spiller',newPl:'+ Ny spiller',all:'Alle',newPlName:'Navn på ny spiller',
  f_americano:['Americano','Ny partner hver runde. Alle spiller med og mot alle så jevnt som mulig.'],
  f_mexicano:['Mexicano','Lagene settes etter tabellen hver runde: 1 og 4 mot 2 og 3. Jevne kamper.'],
  f_lag:['Lag-Americano','Faste par som møter alle de andre parene.'],
  f_ladder:['Opp og ned','Vinnerne går opp en bane, taperne ned. Ny partner hver runde. Bane 1 er toppen.'],
  f_single:['Singel – alle mot alle','Hver spiller møter alle de andre én gang.'],
  f_sladder:['Singel opp og ned','Vinneren går opp en bane, taperen ned. Bane 1 er toppen.'],
- nSel:n=>n?`${n} valgt`:'Ingen valgt',sumL0:'Trykk Endre for å velge hvem som spiller.',edit:'Endre',choose:'Velg',
+ nSel:n=>n?`${n} valgt`:'Ingen valgt',sumL0:'Trykk Velg for å velge hvem som spiller.',edit:'Endre',choose:'Velg',
  need3:'Trenger minst 3 spillere.',need4:'Trenger minst 4 spillere.',needSl:'Singel opp og ned trenger et partall spillere (2 per bane).',needLag:'Lag-Americano trenger et partall spillere.',needLad:'Opp og ned trenger 4 spillere per bane (4, 8, 12, 16 …).',
  rLag:' (alle par møtes)',rSingle:' (alle møter alle)',rAll:' (alle med alle)',rLag2:' (alle par møtes to ganger)',
  count:(n,per,sit)=>`${n} spillere · ${per} ${per>1?'baner':'bane'}${sit?` · ${sit} står over per runde (roterer)`:''}`,
@@ -303,7 +306,7 @@ no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:
 en:{h1:'Club play',tabGm:'Play',tabSp:'Players',newGame:'New game',players:'Players',scoring:'Scoring',timed:'Timed – games',points:'Points',minsPer:'Minutes per match',ptsPer:'Points per match',open:'Open',courts:'Courts',rounds:'Rounds',pauseL:'Break between rounds',none:'None',
  rule:'Regular games, deciding point at 40–40.',startGame:'Start game',testSound:'Test sound',resetClock:'Reset clock',nextRound:'Next round',colP:'P',colW:'W',
  fairH:'How fair is the schedule?',fairShow:'Show who has partnered whom',fairNote:'The number shows how many times two players have been partners. Red cells: never partners.',copy:'Copy results',
- clubPlayers:'Club players',clubNote:'The club roster. Choose who plays under Play.',name:'Name',add:'Add',ver:'version',upd:'updated',selPlayers:'Select players',done:'Done',search:'Search',searchPl:'Search for player',newPl:'+ New player',all:'All',newPlName:'New player’s name',
+ clubPlayers:'Club players',clubNote:'The club roster is saved on this device. Choose who plays under Play.',emptyClub:'No players yet. Type a name above.',name:'Name',add:'Add',ver:'version',upd:'updated',selPlayers:'Select players',done:'Done',search:'Search',searchPl:'Search for player',newPl:'+ New player',all:'All',newPlName:'New player’s name',
  f_americano:['Americano','New partner every round. Everyone plays with and against everyone as evenly as possible.'],
  f_mexicano:['Mexicano','Teams are set from the standings each round: 1 and 4 vs 2 and 3. Close matches.'],
  f_lag:['Team Americano','Fixed pairs that play every other pair.'],
@@ -655,17 +658,17 @@ $('shList').onclick=e=>{const b=e.target.closest('.ck');if(!b)return;const p=b.d
 $('shAll').onclick=()=>{const q=$('shSearch').value.trim().toLowerCase(),vis=S.players.filter(p=>!q||p.toLowerCase().includes(q));S.pick=[...new Set([...S.pick,...vis])];save();renderSheet()};
 $('shNone').onclick=()=>{S.pick=[];save();renderSheet()};
 $('shNew').onclick=()=>{$('shAdd').hidden=!$('shAdd').hidden;if(!$('shAdd').hidden)$('shName').focus()};
-$('shAdd').onsubmit=e=>{e.preventDefault();const v=$('shName').value.trim();if(!v)return;if(!S.players.includes(v)){S.sample=false;S.players.push(v)}if(!S.pick.includes(v))S.pick.push(v);$('shName').value='';save();renderSheet();$('shName').focus()};
+$('shAdd').onsubmit=e=>{e.preventDefault();const v=$('shName').value.trim();if(!v)return;if(!S.players.includes(v)){S.players.push(v)}if(!S.pick.includes(v))S.pick.push(v);$('shName').value='';save();renderSheet();$('shName').focus()};
 
 /* ---------- spillere ---------- */
 function renderP(){
-  $('pNote').textContent=S.sample?t('sampleNote'):'';$('pNote').hidden=!S.sample;
+  $('pNote').hidden=true;
   const sorted=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb'));
-  $('pCount').textContent=t('nPlayers',S.players.length);
+  $('pCount').textContent=S.players.length?t('nPlayers',S.players.length):t('emptyClub');
   $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><button class="del" data-p="${esc(p)}" aria-label="${esc(t('delPl',p))}">×</button></div>`).join('');
 }
 $('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;S.players=S.players.filter(x=>x!==p);S.pick=S.pick.filter(x=>x!==p);save();renderP();renderSetup()};
-$('pForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(!v||S.players.includes(v))return;S.sample=false;S.players.push(v);$('pName').value='';save();renderP();renderSetup()};
+$('pForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(!v||S.players.includes(v))return;S.players.push(v);$('pName').value='';save();renderP();renderSetup()};
 
 applyLang();renderP();renderGame();tab(S.tab);
 setInterval(()=>{if(S.g)renderEta();else{const tid=S.mode==='tid',p1=roundMin(S.mode,S.mins,S.pts);renderEst(tid,p1,S.rounds*p1+Math.max(0,S.rounds-1)*S.pause)}},30000);
