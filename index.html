@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LST Klubbspill</title>
+<meta name="claude:search" content="Klubbapp for en tennisklubb som setter opp sosiale doublespill og single: Americano, Mexicano, Lag-Americano med faste par, Opp og ned (kongen på banen), singel alle mot alle og singel opp og ned. Appen fordeler lag og baner, har nedtellingsklokke for spill på tid, teller games med avgjørende poeng og viser live resultattabell. Grønn og lilla design med klubblogo, laget for mobil.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#17684a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LST">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#17684a;--p:#6c207b;--pl:light-dark(#f3e8f5,#2e1834);--bg:light-dark(#f4f6f4,#0f1512);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e9efeb);--mute:light-dark(#5c6b63,#9aaba1);--line:light-dark(#dde4df,#2a362f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.btn{background:var(--g);color:#fff}.btn.p{background:var(--p)}.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding:18px 0 0}
+.top{display:flex;align-items:center;gap:14px}
+.logo{background:#fff;border-radius:16px;padding:8px 10px;width:118px;flex:none}
+.logo img{display:block;width:100%}
+header h1{font-size:clamp(26px,6vw,38px);font-weight:800}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+nav{display:flex;gap:6px;margin-top:18px}
+nav button{background:transparent;color:#fff;opacity:.8;border-radius:12px 12px 0 0;flex:none;padding:0 18px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><img src="logo.png" alt="Larvik &amp; Stavern Tennis"></div>
+      <div><h1>Klubbspill</h1><p>Larvik &amp; Stavern Tennis</p></div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="gm" aria-selected="true">Spill</button>
+      <button role="tab" data-tab="sp" aria-selected="false">Spillere</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:16px 0 60px}
+.fmts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.fmt{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;color:var(--ink);font-weight:400;min-height:0}
+.fmt b{display:block;font-size:17px}
+.fmt i{font-style:normal;font-size:12px;font-weight:600;color:var(--g)}
+.fmt span{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:3px}
+.fmt[aria-pressed=true]{border-color:var(--p);background:var(--pl)}
+.fmt[aria-pressed=true] b{color:var(--p)}
+.pkHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.pkHead h3{font-size:18px}
+.pkN{font-weight:700;color:var(--p);background:var(--pl);border-radius:999px;padding:4px 12px;font-size:14px}
+.mini{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);font-size:14px;padding:0 12px;min-height:40px}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pkb{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);font-weight:500;text-align:left;padding:0 12px;min-height:48px}
+.pkb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkb::before{content:'';width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;background:var(--card) center/14px no-repeat}
+.pkb[aria-pressed=true]{border-color:var(--p);background:var(--pl);font-weight:600}
+.pkb[aria-pressed=true]::before{border-color:var(--p);background-color:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pkTools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.pkTools input{flex:1 1 160px;width:auto}
+.pkc{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--pl);border:1.5px solid var(--p);border-radius:12px;padding-left:12px;min-height:48px;font-weight:600}
+.pkc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkc button{background:transparent;color:var(--p);font-size:22px;padding:0 12px;flex:none}
+.pkEmpty{grid-column:1/-1;color:var(--mute);font-size:14px;padding:8px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label.f{display:block;font-size:14px;color:var(--mute);font-weight:500}
+label.f input,label.f select{margin-top:4px}
+.warn{color:#b3261e;font-weight:600}
+.est{margin-top:14px;background:var(--pl);border-radius:14px;padding:12px 14px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
+.est b{font-size:26px;color:var(--p);line-height:1.1}
+.est span{font-size:14px;color:var(--mute)}
+.eta{margin:8px 0 0;font-weight:600;color:var(--p)}
+@media(max-width:520px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.fmt{padding:10px}.fmt b{font-size:15px}.fmt span{font-size:12px}}
+</style>
+<main class="wrap">
+  <section id="gm">
+    <div class="card" id="setup">
+      <h2 style="font-size:22px">Nytt spill</h2>
+      <div class="fmts" id="fmts"></div>
+      <div class="sum" id="sum">
+        <div><h3>Spillere</h3><div class="sumN" id="sumN"></div><div class="sumL" id="sumL"></div></div>
+        <button class="btn" id="openPick">Endre</button>
+      </div>
+      <p class="mute" id="count" style="margin:10px 0"></p>
+      <div class="grid3">
+        <label class="f">Telling<select id="mode"><option value="tid">På tid – games</option><option value="poeng">Poeng</option></select></label>
+        <label class="f" id="minsW">Minutter per kamp<select id="mins"><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+        <label class="f" id="ptsW">Poeng per kamp<select id="pts"><option value="16">16</option><option value="21">21</option><option value="24">24</option><option value="32">32</option><option value="0">Fritt</option></select></label>
+        <label class="f">Baner<select id="courts"></select></label>
+        <label class="f">Runder<select id="rounds"></select></label>
+        <label class="f">Pause mellom runder<select id="pause"><option value="0">Ingen</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5">5 min</option></select></label>
+      </div>
+      <p class="mute" id="rule" style="margin:10px 0 0">Vanlige games, avgjørende poeng ved 40–40.</p>
+      <div class="est" id="est"></div>
+      <div class="row" style="margin-top:14px"><button class="btn p" id="go">Start spillet</button></div>
+    </div>
+
+<style>
+.timer{position:sticky;top:8px;z-index:5;background:var(--g);color:#fff;border:0;box-shadow:0 6px 20px rgb(0 0 0/.18)}
+.timer.out{background:var(--p)}
+.clock{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tb{background:#fff;color:var(--g);min-width:96px}.timer.out .tb{color:var(--p)}
+.tg{background:rgb(255 255 255/.16);color:#fff}
+.tt{background:none;color:#fff;opacity:.75;font-size:13px;font-weight:500;min-height:32px;padding:0;text-decoration:underline;text-underline-offset:3px}
+.tb.ring{min-width:150px;font-size:18px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.lead{width:100%;border-collapse:collapse}
+.lead th{font-size:13px;color:var(--mute);font-weight:500;text-align:right;padding:6px 4px}
+.lead th:nth-child(2){text-align:left}
+.lead td{padding:10px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.lead td:nth-child(2){text-align:left;font-weight:600}
+.lead td:first-child{width:2em;color:var(--mute)}
+.lead tr.gold td:first-child{color:var(--p);font-weight:800}
+.lead .pts{font-weight:800;font-size:18px;color:var(--g)}
+.round h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.round.now{outline:3px solid var(--g);outline-offset:-1px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.match:first-of-type{border-top:0}
+.court{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--p)}
+.team{font-weight:600;line-height:1.25}.team.r{text-align:right}
+.sc{display:flex;gap:6px;align-items:center}
+.sc input{width:56px;text-align:center;font-weight:700;padding:0 4px}
+.pt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.pt button{background:var(--pl);color:var(--p);padding:0 8px}
+.pt .cur{font-weight:800;font-size:18px;text-align:center;min-width:76px;font-variant-numeric:tabular-nums}
+.pt .cur small{display:block;font-size:11px;font-weight:600;color:var(--p)}
+.pt .undo{background:transparent;color:var(--mute);font-size:20px}
+.tie{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.tie button{background:var(--bg);border:1.5px solid var(--line);color:var(--ink);font-size:14px}
+.tie button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.sit{font-size:14px;color:var(--mute);margin-top:6px}
+.fair{display:flex;gap:12px;flex-wrap:wrap}
+.fair div{flex:1 1 140px;background:var(--pl);border-radius:14px;padding:12px}
+.fair b{display:block;font-size:28px;line-height:1;color:var(--p)}
+.mx{border-collapse:collapse;font-size:13px}
+.mx td,.mx th{width:30px;height:30px;text-align:center;border:1px solid var(--line);padding:0}
+.mx th{font-weight:600;color:var(--mute)}
+.mx td.z{background:light-dark(#fde8e6,#3a1d1a)}.mx td.d{background:var(--bg)}
+.scroll{overflow-x:auto}
+@media(max-width:520px){.sc input{width:48px}}
+</style>
+    <div id="run" hidden>
+      <div class="card timer" id="timer">
+        <div class="row" style="justify-content:space-between">
+          <div><div id="tRound" style="font-weight:600">Runde 1</div><div class="clock" id="tClock">12:00</div><button class="tt" id="tTest">Test lyd</button></div>
+          <div class="row"><button class="btn tb" id="tStart">Start</button><button class="btn tg" id="tReset" aria-label="Nullstill klokka">↺</button><button class="btn tg" id="tNext">Neste runde</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="font-size:22px" id="runTitle">Tabell</h2><span class="mute" id="meta"></span></div>
+        <p class="mute" id="runRule" style="margin:4px 0 0"></p>
+        <p class="eta" id="eta"></p>
+        <table class="lead" style="margin-top:8px"><thead><tr><th>#</th><th id="who">Spiller</th><th>K</th><th>V</th><th>+/−</th><th id="unit">Games</th></tr></thead><tbody id="lead"></tbody></table>
+      </div>
+      <div id="roundsBox"></div>
+      <div class="card" id="nextCard"><div class="row"><button class="btn p" id="gNext">Lag neste runde</button><span class="mute" id="nextMsg"></span></div></div>
+      <div class="card" id="fairCard">
+        <h2 style="font-size:20px">Hvor rettferdig er oppsettet?</h2>
+        <div class="fair" style="margin-top:12px" id="fair"></div>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Vis hvem som har spilt med hvem</summary>
+          <p class="mute">Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.</p>
+          <div class="scroll" id="mx"></div>
+        </details>
+      </div>
+      <div class="row"><button class="btn ghost" id="copy">Kopier resultater</button><button class="btn ghost" id="newG">Nytt spill</button></div>
+      <p class="mute" id="msg"></p>
+    </div>
+  </section>
+
+<style>
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.pl .pkb{flex:1;border:0;background:transparent;padding:0 4px}
+.pl .pkb[aria-pressed=true]{background:transparent}
+.pl:first-child{border-top:0}
+.del{background:transparent;color:var(--mute);padding:0 10px;font-size:20px}
+</style>
+  <section id="sp" hidden>
+    <div class="card">
+      <h2 style="font-size:22px">Klubbens spillere</h2><p class="mute" style="margin:4px 0 0">Klubblisten. Hvem som spiller velger du under Spill.</p>
+      <form class="row" id="pForm" style="margin-top:12px"><input id="pName" placeholder="Navn" style="flex:1 1 180px" autocomplete="off"><button class="btn">Legg til</button></form>
+      <p class="mute" id="pNote"></p>
+      <p class="mute" id="pCount" style="margin:10px 0 0"></p>
+      <div id="pList" style="margin-top:6px"></div>
+    </div>
+  </section>
+</main>
+
+
+<style>
+.sum{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 12px;cursor:pointer}
+.sum h3{font-size:14px;color:var(--mute);font-weight:500}
+.sum .btn,#shAdd .btn{flex:none;white-space:nowrap}
+.sumN{font-size:22px;font-weight:800;color:var(--p);line-height:1.2}
+.sumL{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column}
+.shHead{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shHead h2{font-size:20px}.shHead .mute{color:#fff;opacity:.85}
+.shHead .btn{background:#fff;color:var(--g)}
+.shTools{padding:12px 16px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.shTools .row{flex-wrap:nowrap}
+.shList{flex:1;overflow-y:auto;padding:0 16px 30px;max-width:820px;width:100%;margin:0 auto}
+.ck{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:500;text-align:left;padding:0 4px;min-height:52px}
+.ck::before{content:'';width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;background:var(--card) center/15px no-repeat}
+.ck[aria-pressed=true]{font-weight:700}
+.ck[aria-pressed=true]::before{border-color:var(--p);background-color:var(--p);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ck span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="shHead"><div><h2 id="shT">Velg spillere</h2><div class="mute" id="shN"></div></div><button class="btn" id="shDone">Ferdig</button></div>
+  <div class="shTools"><div class="wrap" style="padding:0;width:100%;display:grid;gap:8px">
+    <input id="shSearch" type="search" placeholder="Søk" autocomplete="off" aria-label="Søk etter spiller">
+    <div class="row" style="justify-content:space-between"><button class="mini" id="shNew">+ Ny spiller</button><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="mini" id="shAll">Alle</button><button class="mini" id="shNone">Ingen</button></div></div>
+    <form class="row" id="shAdd" hidden><input id="shName" placeholder="Navn på ny spiller" autocomplete="off" aria-label="Navn på ny spiller"><button class="btn">Legg til</button></form>
+  </div></div>
+  <div class="shList" id="shList"></div>
+</div>
+<script>
+{
+const KEY='lst-app-v1';
+const SAMPLE=['Anders','Berit','Camilla','Daniel','Eirik','Frida','Geir','Hanne','Ingrid','Jonas','Kari','Lars'];
+const FMTS={
+  americano:{n:'Americano',d:'Ny partner hver runde. Alle spiller med og mot alle så jevnt som mulig.'},
+  mexicano:{n:'Mexicano',d:'Lagene settes etter tabellen hver runde: 1 og 4 mot 2 og 3. Jevne kamper.'},
+  lag:{n:'Lag-Americano',d:'Faste par som møter alle de andre parene.'},
+  ladder:{n:'Opp og ned',d:'Vinnerne går opp en bane, taperne ned. Ny partner hver runde. Bane 1 er toppen.'},
+  single:{n:'Singel – alle mot alle',d:'Hver spiller møter alle de andre én gang.',s:1},
+  sladder:{n:'Singel opp og ned',d:'Vinneren går opp en bane, taperen ned. Bane 1 er toppen.',s:1}
+};
+const isSingle=f=>!!(FMTS[f]&&FMTS[f].s),isLadder=f=>f==='ladder'||f==='sladder',perCourt=f=>isSingle(f)?2:4;
+const def=()=>({tab:'gm',players:SAMPLE.slice(0,10),sample:true,pick:SAMPLE.slice(0,8),fmt:'americano',courts:2,pts:24,rounds:7,mode:'tid',mins:12,g:null});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||def()}catch(e){S=def()}
+// migrate older saves
+if(S.am){S.g={...S.am,fmt:'americano'};delete S.am}
+delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+
+/* ---------- tabs ---------- */
+function tab(t){S.tab=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['gm','sp'].forEach(x=>$(x).hidden=x!==t);save()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* ---------- generators ---------- */
+function buildAmericano(n,per,rounds){
+  const P=range(n).map(()=>Array(n).fill(0)),O=range(n).map(()=>Array(n).fill(0)),sat=Array(n).fill(0),out=[];let cost=0;
+  for(let r=0;r<rounds;r++){
+    const sitters=shuf(range(n)).sort((a,b)=>sat[a]-sat[b]).slice(0,n-per*4),act=range(n).filter(i=>!sitters.includes(i));
+    let best=null,bc=1e9;
+    for(let k=0;k<80;k++){
+      const a=shuf(act.slice());let ms=[],c=0;
+      for(let g=0;g<per;g++){
+        const [w,x,y,z]=a.slice(g*4,g*4+4);let bm=null,bmc=1e9;
+        for(const [t1,t2] of [[[w,x],[y,z]],[[w,y],[x,z]],[[w,z],[x,y]]]){const mc=100*(P[t1[0]][t1[1]]+P[t2[0]][t2[1]])+10*(O[t1[0]][t2[0]]+O[t1[0]][t2[1]]+O[t1[1]][t2[0]]+O[t1[1]][t2[1]]);if(mc<bmc){bmc=mc;bm=[t1,t2]}}
+        ms.push(bm);c+=bmc;
+      }
+      if(c<bc){bc=c;best=ms}
+    }
+    cost+=bc;
+    for(const [t1,t2] of best){P[t1[0]][t1[1]]++;P[t1[1]][t1[0]]++;P[t2[0]][t2[1]]++;P[t2[1]][t2[0]]++;for(const a of t1)for(const b of t2){O[a][b]++;O[b][a]++}}
+    sitters.forEach(i=>sat[i]++);
+    out.push({m:best.map(([a,b])=>({a,b,sa:'',sb:''})),sit:sitters});
+  }
+  return {rounds:out,cost};
+}
+function americano(n,per,rounds){let best=null;const t0=performance.now();while(performance.now()-t0<700){const s=buildAmericano(n,per,rounds);if(!best||s.cost<best.cost)best=s;if(!best.cost)break}return best.rounds}
+// round robin (circle method), split into waves when there are more matches than courts
+function rr(k){const a=range(k);if(k%2)a.push(-1);const m=a.length,R=[];for(let r=0;r<m-1;r++){const pr=[];for(let i=0;i<m/2;i++){const x=a[i],y=a[m-1-i];if(x>=0&&y>=0)pr.push([x,y])}R.push(pr);a.splice(1,0,a.pop())}return R}
+function lagRounds(n,courts){
+  const P=Math.floor(n/2),pairs=range(P).map(i=>[2*i,2*i+1]),out=[];
+  const sch=rr(P);for(const pr of [...sch,...sch])for(let w=0;w<pr.length;w+=courts){
+    const ch=pr.slice(w,w+courts),on=new Set(ch.flat().flatMap(x=>pairs[x]));
+    out.push({m:ch.map(([x,y])=>({a:pairs[x],b:pairs[y],sa:'',sb:''})),sit:range(n).filter(i=>!on.has(i))});
+  }
+  return out;
+}
+function singleRounds(n,courts){
+  const out=[];
+  for(const pr of rr(n))for(let w=0;w<pr.length;w+=courts){const ch=pr.slice(w,w+courts),on=new Set(ch.flat());out.push({m:ch.map(([x,y])=>({a:[x],b:[y],sa:'',sb:''})),sit:range(n).filter(i=>!on.has(i))})}
+  return out;
+}
+const singleCount=(n,courts)=>rr(n).reduce((s,pr)=>s+Math.ceil(pr.length/courts),0);
+const lagCount=(n,courts)=>{const P=Math.floor(n/2);return rr(P).reduce((s,pr)=>s+Math.ceil(pr.length/courts),0)};
+function satCounts(g){const s=Array(g.names.length).fill(0);g.rounds.forEach(r=>r.sit.forEach(i=>s[i]++));return s}
+function mexicanoRound(g){
+  const n=g.names.length,per=g.per,sat=satCounts(g),order=ranked(g).map(r=>r.i);
+  const sitters=shuf(range(n)).sort((a,b)=>sat[a]-sat[b]).slice(0,n-per*4);
+  const act=(g.rounds.length?order:shuf(order.slice())).filter(i=>!sitters.includes(i));
+  return {m:range(per).map(c=>{const [r1,r2,r3,r4]=act.slice(c*4,c*4+4);return {a:[r1,r4],b:[r2,r3],sa:'',sb:''}}),sit:sitters};
+}
+const winner=m=>m.sa===''||m.sb===''?null:+m.sa>+m.sb?'a':+m.sb>+m.sa?'b':(m.w||null);
+function ladderRound(g){
+  if(!g.rounds.length){const o=shuf(range(g.names.length));return {m:range(g.per).map(c=>g.fmt==='sladder'?{a:[o[c*2]],b:[o[c*2+1]],sa:'',sb:''}:{a:[o[c*4],o[c*4+1]],b:[o[c*4+2],o[c*4+3]],sa:'',sb:''}),sit:[]}}
+  const prev=g.rounds[g.rounds.length-1].m,L=prev.length-1,arr=prev.map(()=>[]);
+  prev.forEach((m,c)=>{const w=winner(m),W=m[w],Lo=m[w==='a'?'b':'a'];arr[Math.max(c-1,0)].push(W);arr[Math.min(c+1,L)].push(Lo)});
+  return {m:arr.map(([X,Y])=>X.length===1?{a:X,b:Y,sa:'',sb:''}:{a:[X[0],Y[0]],b:[X[1],Y[1]],sa:'',sb:''}),sit:[]};
+}
+const dynamic=f=>f==='mexicano'||isLadder(f);
+
+/* ---------- tidsanslag ---------- */
+// Spill på tid: minutter per runde. Poeng: ca. 30 sek per poeng.
+const roundMin=(mode,mins,pts)=>mode==='tid'?mins:(pts||24)*.5;
+const fmtDur=m=>{m=Math.round(m);const h=Math.floor(m/60);return (h?h+' t ':'')+(m%60||!h?m%60+' min':'')};
+const clockAt=m=>{const d=new Date(Date.now()+m*60000);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+/* ---------- setup ---------- */
+function renderEst(tid,per1,totalMin){
+  $('est').innerHTML=`<b>ca. ${fmtDur(totalMin)}</b><span>${S.rounds} runder × ${tid?S.mins+' min':'ca. '+fmtDur(per1)+(S.pts?'':' (anslått)')}${S.pause?` + ${S.pause} min pause mellom`:''} · ferdig ca. kl. ${clockAt(totalMin)} om dere starter nå${tid?'':' · anslått 30 sek per poeng'}</span>`;
+}
+function need(f,n){
+  if(f==='single')return n<3?'Trenger minst 3 spillere.':'';
+  if(f==='sladder')return n<4?'Trenger minst 4 spillere.':n%2?'Singel opp og ned trenger et partall spillere (2 per bane).':'';
+  if(n<4)return 'Trenger minst 4 spillere.';
+  if(f==='lag'&&n%2)return 'Lag-Americano trenger et partall spillere.';
+  if(f==='ladder'&&n%4)return 'Opp og ned trenger 4 spillere per bane (4, 8, 12, 16 …).';
+  return '';
+}
+function renderSetup(){
+  $('fmts').innerHTML=Object.entries(FMTS).map(([k,v])=>`<button class="fmt" data-f="${k}" aria-pressed="${S.fmt===k}"><i>${v.s?'Single':'Double'}</i><b>${v.n}</b><span>${v.d}</span></button>`).join('');
+  const sel=S.players.filter(p=>S.pick.includes(p)).sort((a,b)=>a.localeCompare(b,'nb'));
+  $('sumN').textContent=sel.length?`${sel.length} valgt`:'Ingen valgt';
+  $('sumL').textContent=sel.length?sel.join(', '):'Trykk Endre for å velge hvem som spiller.';
+  $('openPick').textContent=sel.length?'Endre':'Velg';
+  const f=S.fmt,n=S.pick.length,pc=perCourt(f),maxC=Math.max(1,Math.floor(n/pc));
+  if(S.courts>maxC)S.courts=maxC;
+  const courts=isLadder(f)?maxC:S.courts;
+  $('courts').innerHTML=range(maxC).map(i=>`<option ${i+1==courts?'selected':''}>${i+1}</option>`).join('');
+  $('courts').disabled=isLadder(f);
+  let full,opts;
+  if(f==='americano'){full=n<4?1:(n%4<2?n-1:n);opts=[3,4,5,6,7,8,9,10,11,12,full]}
+  else if(f==='single'){full=Math.max(1,singleCount(n,courts));opts=[...range(full).map(i=>i+1).filter(x=>x>=3),full]}
+  else if(f==='lag'){full=Math.max(1,lagCount(n,courts));opts=[...range(full*2).map(i=>i+1).filter(x=>x>=3),full]}
+  else{full=null;opts=[3,4,5,6,7,8,9,10,12,15]}
+  opts=[...new Set(opts)].filter(x=>x>0&&(full==null||x<=(f==='lag'?full*2:full))).sort((a,b)=>a-b);
+  if(!opts.includes(S.rounds))S.rounds=full||6;
+  $('rounds').innerHTML=opts.map(r=>`<option value="${r}" ${r==S.rounds?'selected':''}>${r}${r===full?(f==='lag'?' (alle par møtes)':f==='single'?' (alle møter alle)':' (alle med alle)'):f==='lag'&&r===full*2?' (alle par møtes to ganger)':''}</option>`).join('');
+  $('mode').value=S.mode;$('mins').value=S.mins;$('pts').value=S.pts;
+  const tid=S.mode==='tid';$('minsW').hidden=!tid;$('ptsW').hidden=tid;$('rule').hidden=!tid;
+  const w=need(f,n),per=Math.min(courts,Math.floor(n/pc)),sit=f==='americano'||f==='mexicano'?n-per*4:0;
+  const per1=roundMin(S.mode,S.mins,S.pts),totalMin=S.rounds*per1+Math.max(0,S.rounds-1)*S.pause;
+  $('count').innerHTML=w?`<span class="warn">${n} valgt – ${w}</span>`:`${n} spillere · ${per} ${per>1?'baner':'bane'}${sit?` · ${sit} står over per runde (roterer)`:''}`;
+  $('pause').value=S.pause;
+  $('est').hidden=!!w;
+  renderEst(tid,per1,totalMin);
+  $('go').disabled=!!w;
+}
+$('fmts').onclick=e=>{const b=e.target.closest('.fmt');if(!b)return;S.fmt=b.dataset.f;if(dynamic(S.fmt))S.rounds=6;else S.rounds=0;save();renderSetup()};
+$('courts').onchange=e=>{S.courts=+e.target.value;save();renderSetup()};
+$('rounds').onchange=e=>{S.rounds=+e.target.value;save();renderSetup()};
+$('pts').onchange=e=>{S.pts=+e.target.value;save();renderSetup()};
+$('mode').onchange=e=>{S.mode=e.target.value;save();renderSetup()};
+$('mins').onchange=e=>{S.mins=+e.target.value;save();renderSetup()};
+$('pause').onchange=e=>{S.pause=+e.target.value;save();renderSetup()};
+$('go').onclick=()=>{
+  const f=S.fmt,names=shuf(S.pick.slice()),n=names.length,pc=perCourt(f),courts=isLadder(f)?Math.floor(n/pc):S.courts,per=Math.min(courts,Math.floor(n/pc)),tid=S.mode==='tid';
+  const g={fmt:f,names,per,mode:S.mode,mins:S.mins,pause:S.pause,pts:tid?0:S.pts,target:S.rounds,rounds:[],timer:{r:0,left:S.mins*60000,endAt:null,warned:false,done:false}};
+  if(f==='americano')g.rounds=americano(n,per,S.rounds);
+  else if(f==='lag')g.rounds=lagRounds(n,courts).slice(0,S.rounds);
+  else if(f==='single')g.rounds=singleRounds(n,courts).slice(0,S.rounds);
+  else g.rounds=[isLadder(f)?ladderRound(g):mexicanoRound(g)];
+  S.g=g;save();renderGame();window.scrollTo(0,0);
+};
+$('newG').onclick=()=>{stopAlarm();S.g=null;save();renderGame()};
+
+/* ---------- standings ---------- */
+const isTid=()=>S.g&&S.g.mode==='tid';
+function ranked(g=S.g){
+  const lag=g.fmt==='lag',ents=lag?range(g.names.length/2|0).map(i=>({mem:[2*i,2*i+1]})):g.names.map((_,i)=>({mem:[i]}));
+  const of=i=>lag?i>>1:i;
+  ents.forEach((e,i)=>Object.assign(e,{i,n:e.mem.map(x=>g.names[x]).join(' & '),p:0,k:0,v:0,d:0}));
+  g.rounds.forEach(r=>r.m.forEach(m=>{
+    if(m.sa===''||m.sb==='')return;const a=+m.sa,b=+m.sb,w=winner(m);
+    const add=(team,x,y,won)=>{const ids=[...new Set(team.map(of))];ids.forEach(id=>{const e=ents[id];e.p+=x;e.d+=x-y;e.k++;if(won)e.v++})};
+    add(m.a,a,b,w==='a');add(m.b,b,a,w==='b');
+  }));
+  const L=isLadder(g.fmt);
+  return ents.sort((x,y)=>L?(y.v-x.v||y.p-x.p||y.d-x.d):(y.p-x.p||y.d-x.d||y.v-x.v));
+}
+function renderLead(){
+  const g=S.g,rows=ranked();
+  $('unit').textContent=isTid()?'Games':'Poeng';$('who').textContent=g.fmt==='lag'?'Par':'Spiller';
+  $('lead').innerHTML=rows.map((r,i)=>`<tr class="${i===0&&(r.p||r.v)?'gold':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.k}</td><td>${r.v}</td><td>${r.d>0?'+':''}${r.d}</td><td class="pts">${r.p}</td></tr>`).join('');
+  const done=g.rounds.reduce((s,r)=>s+r.m.filter(m=>m.sa!==''&&m.sb!=='').length,0),tot=g.rounds.reduce((s,r)=>s+r.m.length,0);
+  $('meta').textContent=dynamic(g.fmt)?`Runde ${g.rounds.length} av ${g.target}`:`${done} av ${tot} kamper ferdig`;
+  renderNext();renderEta();
+}
+function renderEta(){
+  const g=S.g;if(!g)return;const total=dynamic(g.fmt)?g.target:g.rounds.length,pause=g.pause||0,rm=roundMin(g.mode,g.mins,g.pts);
+  let left;
+  if(g.mode==='tid'){const t=g.timer,cur=tLeft()/60000;left=cur+(total-t.r-1)*(rm+pause)}
+  else{const done=g.rounds.filter(r=>r.m.every(m=>m.sa!==''&&m.sb!=='')).length;left=(total-done)*rm+Math.max(0,total-done-1)*pause}
+  $('eta').textContent=left<=0.05?'Alle runder er ferdige':`Igjen ca. ${fmtDur(Math.max(1,left))} · ferdig ca. kl. ${clockAt(left)}`;
+}
+
+/* ---------- rounds ---------- */
+const PTS=['0','15','30','40'];
+function matchHTML(ri,mi){
+  const g=S.g,m=g.rounds[ri].m[mi],nm=i=>esc(g.names[i]),pa=m.pa|0,pb=m.pb|0,u=isTid()?'Games':'Poeng';
+  const tie=isLadder(g.fmt)&&m.sa!==''&&m.sa===m.sb,tn=t=>t.map(nm).join(' &amp; ');
+  return `<div class="match" id="m-${ri}-${mi}"><div class="court">Bane ${mi+1}</div>
+    <div class="team">${m.a.map(nm).join('<br>')}</div>
+    <div class="sc"><input inputmode="numeric" aria-label="${u} lag 1" data-r="${ri}" data-m="${mi}" data-s="a" value="${m.sa}"><span>–</span><input inputmode="numeric" aria-label="${u} lag 2" data-r="${ri}" data-m="${mi}" data-s="b" value="${m.sb}"></div>
+    <div class="team r">${m.b.map(nm).join('<br>')}</div>
+    ${isTid()?`<div class="pt"><button data-pt="a" data-r="${ri}" data-m="${mi}">+ poeng</button><div class="cur">${PTS[pa]}–${PTS[pb]}${pa===3&&pb===3?'<small>Avgjørende</small>':''}</div><button data-pt="b" data-r="${ri}" data-m="${mi}">+ poeng</button><button class="undo" data-undo="1" data-r="${ri}" data-m="${mi}" aria-label="Angre siste poeng">↶</button></div>`:''}
+    ${tie?`<div class="tie">Uavgjort – hvem går opp? <button data-win="a" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='a'}">${tn(m.a)}</button><button data-win="b" data-r="${ri}" data-m="${mi}" aria-pressed="${m.w==='b'}">${tn(m.b)}</button></div>`:''}
+  </div>`;
+}
+function roundHTML(ri){
+  const g=S.g,r=g.rounds[ri],nm=i=>esc(g.names[i]);
+  return `<div class="card round" id="r-${ri}"><h3>Runde ${ri+1}<span class="mute">${isTid()?g.mins+' min · games':g.pts?g.pts+' poeng':'fritt'}</span></h3>${r.m.map((_,mi)=>matchHTML(ri,mi)).join('')}${r.sit.length?`<div class="sit">Står over: ${r.sit.map(nm).join(', ')}</div>`:''}</div>`;
+}
+function renderGame(){
+  const g=S.g;$('setup').hidden=!!g;$('run').hidden=!g;
+  if(!g){stopTick();renderSetup();return}
+  $('runTitle').textContent=FMTS[g.fmt].n;
+  $('runRule').textContent=isLadder(g.fmt)?'Rangert på seire, deretter games.':g.fmt==='mexicano'?'Neste runde settes etter tabellen: 1 og 4 mot 2 og 3 på hver bane.':'';
+  $('timer').hidden=!isTid();
+  $('roundsBox').innerHTML=g.rounds.map((_,ri)=>roundHTML(ri)).join('');
+  $('fairCard').hidden=g.fmt!=='americano';
+  renderLead();if(g.fmt==='americano')renderFair();
+  if(isTid()){drawT();if(g.timer.endAt)startTick()}
+}
+function canNext(){
+  const g=S.g;if(!dynamic(g.fmt))return {ok:false};
+  if(g.rounds.length>=g.target)return {ok:false,msg:'Siste runde er spilt.'};
+  const last=g.rounds[g.rounds.length-1].m;
+  if(last.some(m=>m.sa===''||m.sb===''))return {ok:false,msg:'Fyll inn resultatet på alle baner først.'};
+  if(isLadder(g.fmt)&&last.some(m=>!winner(m)))return {ok:false,msg:'Velg hvem som går opp ved uavgjort.'};
+  return {ok:true};
+}
+function renderNext(){
+  const g=S.g;$('nextCard').hidden=!dynamic(g.fmt);if(!dynamic(g.fmt))return;
+  const c=canNext();$('gNext').disabled=!c.ok;$('gNext').textContent=`Lag runde ${g.rounds.length+1}`;$('nextMsg').textContent=c.msg||'';
+  if(g.rounds.length>=g.target)$('gNext').hidden=true;else $('gNext').hidden=false;
+}
+function addRound(){
+  const g=S.g;g.rounds.push(isLadder(g.fmt)?ladderRound(g):mexicanoRound(g));
+  $('roundsBox').insertAdjacentHTML('beforeend',roundHTML(g.rounds.length-1));save();renderLead();
+}
+$('gNext').onclick=()=>{if(!canNext().ok)return;addRound();const g=S.g;if(isTid()){g.timer.r=g.rounds.length-1;resetT()}scrollToRound(g.rounds.length-1)};
+function scrollToRound(i){const el=$('r-'+i);if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-(isTid()?170:16),behavior:'smooth'})}
+
+const undo={};
+function redraw(ri,mi){$(`m-${ri}-${mi}`).outerHTML=matchHTML(ri,mi);save();renderLead()}
+$('roundsBox').addEventListener('input',e=>{
+  const inp=e.target;if(!inp.dataset.s)return;const g=S.g,ri=+inp.dataset.r,mi=+inp.dataset.m,m=g.rounds[ri].m[mi],s=inp.dataset.s,o=s==='a'?'b':'a';
+  let v=inp.value.replace(/\D/g,'');if(g.pts&&v!=='')v=String(Math.min(+v,g.pts));inp.value=v;m['s'+s]=v;
+  if(g.pts){m['s'+o]=v===''?'':String(g.pts-+v);inp.parentNode.querySelector(`[data-s="${o}"]`).value=m['s'+o]}
+  save();renderLead();
+  const tieShown=!!$(`m-${ri}-${mi}`).querySelector('.tie'),tieNow=isLadder(g.fmt)&&m.sa!==''&&m.sa===m.sb;
+  if(tieShown!==tieNow){const el=$(`m-${ri}-${mi}`).querySelector('.tie');if(el)el.remove();else{const t=document.createElement('div');t.innerHTML=matchHTML(ri,mi);$(`m-${ri}-${mi}`).append(t.querySelector('.tie'))}}
+});
+$('roundsBox').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.r==null)return;const ri=+b.dataset.r,mi=+b.dataset.m,m=S.g.rounds[ri].m[mi],k=ri+'-'+mi;
+  if(b.dataset.pt){
+    (undo[k]=undo[k]||[]).push({sa:m.sa,sb:m.sb,pa:m.pa|0,pb:m.pb|0,w:m.w});
+    if(m.sa==='')m.sa='0';if(m.sb==='')m.sb='0';
+    const w=b.dataset.pt;
+    if((m['p'+w]|0)===3){m['s'+w]=String(+m['s'+w]+1);m.pa=0;m.pb=0;m.w=w}else m['p'+w]=(m['p'+w]|0)+1;
+    redraw(ri,mi);
+  }else if(b.dataset.undo){const u=undo[k]&&undo[k].pop();if(u){Object.assign(m,u);redraw(ri,mi)}}
+  else if(b.dataset.win){m.w=b.dataset.win;redraw(ri,mi)}
+});
+
+/* ---------- fairness (Americano) ---------- */
+function renderFair(){
+  const g=S.g,n=g.names.length,P=range(n).map(()=>Array(n).fill(0)),O=range(n).map(()=>Array(n).fill(0)),sat=satCounts(g);
+  g.rounds.forEach(r=>r.m.forEach(m=>{for(const t of[m.a,m.b]){P[t[0]][t[1]]++;P[t[1]][t[0]]++}for(const a of m.a)for(const b of m.b){O[a][b]++;O[b][a]++}}));
+  let pairs=0,pd=0,fc=0,rep=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){pairs++;if(P[i][j])pd++;if(O[i][j])fc++;if(P[i][j]>1)rep++}
+  const sMin=Math.min(...sat),sMax=Math.max(...sat);
+  $('fair').innerHTML=`<div><b>${pd}/${pairs}</b>par har spilt på lag</div><div><b>${fc}/${pairs}</b>par har møtt hverandre</div><div><b>${rep}</b>par på lag mer enn én gang</div>${sMax?`<div><b>${sMin===sMax?sMax:sMin+'–'+sMax}</b>runder over per spiller</div>`:''}`;
+  const ini=s=>esc(s.slice(0,2));
+  $('mx').innerHTML=`<table class="mx"><tr><th></th>${g.names.map(x=>`<th title="${esc(x)}">${ini(x)}</th>`).join('')}</tr>${g.names.map((x,i)=>`<tr><th title="${esc(x)}">${ini(x)}</th>${g.names.map((_,j)=>i===j?'<td class="d"></td>':`<td class="${P[i][j]?'':'z'}">${P[i][j]||''}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+$('copy').onclick=async()=>{
+  const g=S.g,u=isTid()?'games':'poeng';
+  const txt=`${FMTS[g.fmt].n} – Larvik & Stavern Tennis\n`+ranked().map((r,i)=>`${i+1}. ${r.n} – ${r.p} ${u} (${r.d>0?'+':''}${r.d}, ${r.v} seire)`).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent='Resultatene er kopiert.'}catch(e){$('msg').textContent='Kunne ikke kopiere her.'}
+};
+
+/* ---------- timer ---------- */
+let tickId=null;
+const T=()=>S.g.timer,tLeft=()=>{const t=T();return t.endAt?Math.max(0,t.endAt-Date.now()):t.left};
+// Lyd: genererte WAV-filer spilt i <audio>, som også høres når iPhone står på lydløs.
+function wav(segs){
+  const sr=22050,parts=[];
+  for(const [f,d,gap] of segs){const n=Math.round(sr*d),g=Math.round(sr*gap);for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,i/400,(n-i)/800);const v=Math.sin(2*Math.PI*f*t)*.6+Math.sin(2*Math.PI*f*2*t)*.25+Math.sin(2*Math.PI*f*3*t)*.15;parts.push(v*env*.95)}for(let i=0;i<g;i++)parts.push(0)}
+  const len=parts.length,buf=new ArrayBuffer(44+len*2),dv=new DataView(buf),w=(o,str)=>{for(let i=0;i<str.length;i++)dv.setUint8(o+i,str.charCodeAt(i))};
+  w(0,'RIFF');dv.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len*2,true);
+  parts.forEach((v,i)=>dv.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true));
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+const SND={};
+function unlockSound(){
+  try{
+    if(!SND.end){SND.warn=new Audio(wav([[880,.3,.12],[880,.3,0]]));SND.end=new Audio(wav([[988,.45,.15],[988,.45,.15],[988,.45,.15],[784,1.6,0]]))}
+    for(const a of Object.values(SND)){if(a.dataset.ok)continue;a.muted=true;const p=a.play();if(p)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;a.dataset.ok=1}).catch(()=>{a.muted=false})}
+  }catch(e){}
+}
+function sound(k){try{const a=SND[k];if(a){a.loop=false;a.muted=false;a.currentTime=0;a.play().catch(()=>{})}}catch(e){}try{navigator.vibrate&&navigator.vibrate(k==='end'?[400,150,400,150,400,150,900]:[200,100,200])}catch(e){}}
+let ringing=false,vibId=null;
+function alarm(){ringing=true;try{const a=SND.end;if(a){a.loop=true;a.muted=false;a.currentTime=0;a.play().catch(()=>{})}}catch(e){}
+  const vib=()=>{try{navigator.vibrate&&navigator.vibrate([500,200,500])}catch(e){}};vib();clearInterval(vibId);vibId=setInterval(vib,1400);drawT()}
+function stopAlarm(){if(!ringing)return;ringing=false;try{const a=SND.end;a.pause();a.currentTime=0;a.loop=false}catch(e){}clearInterval(vibId);vibId=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}drawT()}
+let lock=null;
+async function keepAwake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.g&&S.g.timer&&S.g.timer.endAt){keepAwake(true);tick()}});
+function drawT(){
+  const g=S.g,t=T(),l=tLeft(),s=Math.ceil(l/1000),out=l===0,total=dynamic(g.fmt)?g.target:g.rounds.length;
+  $('tClock').textContent=out?'Tid ute!':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  $('tRound').textContent=`Runde ${t.r+1} av ${total}`;
+  $('tStart').textContent=ringing?'Stopp lyd':t.endAt?'Pause':l<g.mins*60000&&!out?'Fortsett':'Start';$('tStart').disabled=out&&!ringing;$('tStart').classList.toggle('ring',ringing);
+  $('timer').classList.toggle('out',out);
+  $('tNext').disabled=t.r>=total-1;
+  document.querySelectorAll('.round').forEach((el,i)=>el.classList.toggle('now',i===t.r));
+}
+function tick(){
+  const t=T(),l=tLeft();
+  if(!t.warned&&l<=60000&&l>0){t.warned=true;sound('warn');save()}
+  if(l===0){t.left=0;t.endAt=null;if(!t.done){t.done=true;alarm()}stopTick();keepAwake(false);save()}
+  drawT();renderEta();
+}
+function startTick(){if(!tickId)tickId=setInterval(tick,250)}
+function stopTick(){clearInterval(tickId);tickId=null}
+$('tStart').onclick=()=>{
+  if(ringing){stopAlarm();return}
+  unlockSound();
+  const t=T();if(t.endAt){t.left=tLeft();t.endAt=null;stopTick();keepAwake(false)}else if(tLeft()>0){t.endAt=Date.now()+t.left;startTick();keepAwake(true)}
+  save();drawT();
+};
+function resetT(){stopAlarm();const t=T();stopTick();keepAwake(false);Object.assign(t,{left:S.g.mins*60000,endAt:null,warned:false,done:false});save();drawT()}
+$('tReset').onclick=resetT;
+$('tTest').onclick=()=>{unlockSound();setTimeout(()=>sound('end'),150)};
+$('tNext').onclick=()=>{
+  const g=S.g,t=T();
+  if(t.r+1>=g.rounds.length){const c=canNext();if(!c.ok){$('tRound').textContent=c.msg||'Ingen flere runder';return}addRound()}
+  t.r++;resetT();scrollToRound(t.r);
+};
+
+/* ---------- spillervelger ---------- */
+function renderSheet(){
+  const q=$('shSearch').value.trim().toLowerCase(),list=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb')).filter(p=>!q||p.toLowerCase().includes(q));
+  $('shN').textContent=`${S.pick.length} av ${S.players.length} valgt`;
+  $('shList').innerHTML=list.length?list.map(p=>`<button class="ck" data-p="${esc(p)}" aria-pressed="${S.pick.includes(p)}"><span>${esc(p)}</span></button>`).join(''):`<p class="mute" style="padding:16px 4px">${S.players.length?'Ingen treff.':'Ingen spillere ennå. Trykk «+ Ny spiller».'}</p>`;
+}
+function openSheet(){$('sheet').hidden=false;document.body.style.overflow='hidden';$('shSearch').value='';$('shAdd').hidden=true;renderSheet()}
+function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';renderSetup();renderP()}
+$('openPick').onclick=e=>{e.stopPropagation();openSheet()};
+$('sum').onclick=openSheet;
+$('shDone').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('shSearch').oninput=renderSheet;
+$('shList').onclick=e=>{const b=e.target.closest('.ck');if(!b)return;const p=b.dataset.p;S.pick=S.pick.includes(p)?S.pick.filter(x=>x!==p):[...S.pick,p];b.setAttribute('aria-pressed',S.pick.includes(p));$('shN').textContent=`${S.pick.length} av ${S.players.length} valgt`;save()};
+$('shAll').onclick=()=>{const q=$('shSearch').value.trim().toLowerCase(),vis=S.players.filter(p=>!q||p.toLowerCase().includes(q));S.pick=[...new Set([...S.pick,...vis])];save();renderSheet()};
+$('shNone').onclick=()=>{S.pick=[];save();renderSheet()};
+$('shNew').onclick=()=>{$('shAdd').hidden=!$('shAdd').hidden;if(!$('shAdd').hidden)$('shName').focus()};
+$('shAdd').onsubmit=e=>{e.preventDefault();const v=$('shName').value.trim();if(!v)return;if(!S.players.includes(v)){S.sample=false;S.players.push(v)}if(!S.pick.includes(v))S.pick.push(v);$('shName').value='';save();renderSheet();$('shName').focus()};
+
+/* ---------- spillere ---------- */
+function renderP(){
+  $('pNote').textContent=S.sample?'Eksempelspillere – slett dem og legg inn klubbens egne.':'';$('pNote').hidden=!S.sample;
+  const sorted=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb'));
+  $('pCount').textContent=`${S.players.length} spillere`;
+  $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><button class="del" data-p="${esc(p)}" aria-label="Slett ${esc(p)} fra klubblisten">×</button></div>`).join('');
+}
+$('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;S.players=S.players.filter(x=>x!==p);S.pick=S.pick.filter(x=>x!==p);save();renderP();renderSetup()};
+$('pForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(!v||S.players.includes(v))return;S.sample=false;S.players.push(v);$('pName').value='';save();renderP();renderSetup()};
+
+renderP();renderGame();tab(S.tab);
+setInterval(()=>{if(S.g)renderEta();else{const tid=S.mode==='tid',p1=roundMin(S.mode,S.mins,S.pts);renderEst(tid,p1,S.rounds*p1+Math.max(0,S.rounds-1)*S.pause)}},30000);
+}
+</script>
+</body>
+</html>
