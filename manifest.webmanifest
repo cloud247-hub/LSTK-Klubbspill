@@ -1,6 +1,6 @@
 {
-  "name": "LST Klubbspill",
-  "short_name": "LST",
+  "name": "LSTK Klubbspill",
+  "short_name": "LSTK",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#17684a",
