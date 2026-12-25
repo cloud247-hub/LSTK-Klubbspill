@@ -97,6 +97,15 @@ label.f input,label.f select{margin-top:4px}
 .est b{font-size:26px;color:var(--p);line-height:1.1}
 .est span{font-size:14px;color:var(--mute)}
 .eta{margin:8px 0 0;font-weight:600;color:var(--p)}
+.pairs{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.pairs h3{font-size:14px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pairs ol{margin:6px 0 0;padding-left:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 16px}
+.pairs li{font-weight:600;padding:3px 0}
+.gx{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.gx button{background:transparent;color:var(--mute);min-height:38px;padding:0 10px;border-radius:0;font-size:14px;font-weight:600}
+.gx button+button{border-left:1.5px solid var(--line)}
+.gx button[aria-pressed=true]{background:var(--p);color:#fff}
+.gt{font-style:normal;font-size:12px;font-weight:700;color:var(--p);background:var(--pl);border-radius:6px;padding:1px 6px;margin-left:auto}
 @media(max-width:520px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.fmt{padding:10px}.fmt b{font-size:15px}.fmt span{font-size:12px}}
 </style>
 <main class="wrap">
@@ -109,7 +118,9 @@ label.f input,label.f select{margin-top:4px}
         <button class="btn" id="openPick">Endre</button>
       </div>
       <p class="mute" id="count" style="margin:10px 0"></p>
+      <div class="pairs" id="pairs" hidden></div>
       <div class="grid3">
+        <label class="f" id="teamsW"><span data-t="teamsL">Lag</span><select id="teams"><option value="random" data-t="tRandom">Tilfeldig</option><option value="mixed" data-t="tMixed">Mixed (dame + herre)</option></select></label>
         <label class="f"><span data-t="scoring">Telling</span><select id="mode"><option value="tid" data-t="timed">På tid – games</option><option value="poeng" data-t="points">Poeng</option></select></label>
         <label class="f" id="minsW"><span data-t="minsPer">Minutter per kamp</span><select id="mins"><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
         <label class="f" id="ptsW"><span data-t="ptsPer">Poeng per kamp</span><select id="pts"><option value="16">16</option><option value="21">21</option><option value="24">24</option><option value="32">32</option><option value="0" data-t="open">Fritt</option></select></label>
@@ -199,6 +210,7 @@ label.f input,label.f select{margin-top:4px}
 .pl .pkb{flex:1;border:0;background:transparent;padding:0 4px}
 .pl .pkb[aria-pressed=true]{background:transparent}
 .pl:first-child{border-top:0}
+.pl>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .del{background:transparent;color:var(--mute);padding:0 10px;font-size:20px}
 </style>
   <section id="sp" hidden>
@@ -214,7 +226,7 @@ label.f input,label.f select{margin-top:4px}
 <style>
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 28px}
 </style>
-<footer>LSTK Klubbspill · <span data-t="ver">versjon</span> <span data-ver>1.14</span> · <span data-t="upd">oppdatert</span> <span data-date>21.12.2026</span></footer>
+<footer>LSTK Klubbspill · <span data-t="ver">versjon</span> <span data-ver>1.15</span> · <span data-t="upd">oppdatert</span> <span data-date>25.12.2026</span></footer>
 
 
 
@@ -267,7 +279,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))||def()}catch(e){S=def()}
 if(S.am){S.g={...S.am,fmt:'americano'};delete S.am}
 delete S.matches;S.fmt=S.fmt||'americano';S.mode=S.mode||'tid';if(S.pause==null)S.pause=2;S.mins=S.mins||12;if(S.tab!=='sp')S.tab='gm';
 // fjern gamle eksempelspillere fra tidligere versjoner
-if(S.sample){const sm=new Set(SAMPLE);S.players=S.players.filter(p=>!sm.has(p));S.pick=S.pick.filter(p=>!sm.has(p));delete S.sample;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(S.lang!=='en')S.lang='no';
+if(S.sample){const sm=new Set(SAMPLE);S.players=S.players.filter(p=>!sm.has(p));S.pick=S.pick.filter(p=>!sm.has(p));delete S.sample;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(S.lang!=='en')S.lang='no';if(S.teams!=='mixed')S.teams='random';S.gender=S.gender||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,7 +292,8 @@ const I18N={
 no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:'Spillere',scoring:'Telling',timed:'På tid – games',points:'Poeng',minsPer:'Minutter per kamp',ptsPer:'Poeng per kamp',open:'Fritt',courts:'Baner',rounds:'Runder',pauseL:'Pause mellom runder',none:'Ingen',
  rule:'Vanlige games, avgjørende poeng ved 40–40.',startGame:'Start spillet',testSound:'Test lyd',resetClock:'Nullstill klokka',nextRound:'Neste runde',colP:'K',colW:'V',
  fairH:'Hvor rettferdig er oppsettet?',fairShow:'Vis hvem som har spilt med hvem',fairNote:'Tallet viser hvor mange ganger to spillere er på lag. Røde felt: aldri på lag.',copy:'Kopier resultater',
- clubPlayers:'Klubbens spillere',clubNote:'Klubblisten lagres på denne enheten. Hvem som spiller velger du under Spill.',emptyClub:'Ingen spillere ennå. Skriv inn et navn over.',name:'Navn',add:'Legg til',ver:'versjon',upd:'oppdatert',selPlayers:'Velg spillere',done:'Ferdig',search:'Søk',searchPl:'Søk etter spiller',newPl:'+ Ny spiller',all:'Alle',newPlName:'Navn på ny spiller',
+ clubPlayers:'Klubbens spillere',teamsL:'Lag',tRandom:'Tilfeldig',tMixed:'Mixed (dame + herre)',needGender:k=>`${k} ${k>1?'spillere mangler':'spiller mangler'} kjønn – sett det under Spillere.`,needMix:(w,m)=>`Mixed krever like mange damer og herrer (nå ${w} damer og ${m} herrer).`,mixCount:(w,m)=>` (${w} D + ${m} H)`,pairsH:'Parene',redraw:'Trekk på nytt',gW:'Dame',gM:'Herre',gWs:'D',gMs:'H',rMix:' (alle mixed-par)',
+ clubNote:'Klubblisten lagres på denne enheten. Hvem som spiller velger du under Spill.',emptyClub:'Ingen spillere ennå. Skriv inn et navn over.',name:'Navn',add:'Legg til',ver:'versjon',upd:'oppdatert',selPlayers:'Velg spillere',done:'Ferdig',search:'Søk',searchPl:'Søk etter spiller',newPl:'+ Ny spiller',all:'Alle',newPlName:'Navn på ny spiller',
  f_americano:['Americano','Ny partner hver runde. Alle spiller med og mot alle så jevnt som mulig.'],
  f_mexicano:['Mexicano','Lagene settes etter tabellen hver runde: 1 og 4 mot 2 og 3. Jevne kamper.'],
  f_lag:['Lag-Americano','Faste par som møter alle de andre parene.'],
@@ -298,7 +311,7 @@ no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:
  tieQ:'Uavgjort – hvem går opp?',round:n=>`Runde ${n}`,minGames:m=>`${m} min · games`,nPts:p=>`${p} poeng`,sitting:'Står over: ',
  ruleLad:'Rangert på seire, deretter games.',ruleMex:'Neste runde settes etter tabellen: 1 og 4 mot 2 og 3 på hver bane.',
  lastPlayed:'Siste runde er spilt.',fillAll:'Fyll inn resultatet på alle baner først.',pickTie:'Velg hvem som går opp ved uavgjort.',makeRound:n=>`Lag runde ${n}`,
- fair:(pd,fc,rep,pairs)=>[`${pd}/${pairs}`,'par har spilt på lag',`${fc}/${pairs}`,'par har møtt hverandre',rep,'par på lag mer enn én gang'],fairSit:'runder over per spiller',
+ fair:(pd,fc,rep,pairs,pairsP)=>[`${pd}/${pairsP}`,'par har spilt på lag',`${fc}/${pairs}`,'par har møtt hverandre',rep,'par på lag mer enn én gang'],fairSit:'runder over per spiller',
  copyLine:(i,n,p,u,d,v)=>`${i}. ${n} – ${p} ${u} (${d}, ${v} seire)`,uG:'games',uP:'poeng',copied:'Resultatene er kopiert.',copyFail:'Kunne ikke kopiere her.',
  timeUp:'Tid ute!',stopSound:'Stopp lyd',pause:'Pause',resume:'Fortsett',start:'Start',noMore:'Ingen flere runder',
  ofSel:(a,b)=>`${a} av ${b} valgt`,noHits:'Ingen treff.',noPlayers:'Ingen spillere ennå. Trykk «+ Ny spiller».',
@@ -306,7 +319,8 @@ no:{h1:'Klubbspill',tabGm:'Spill',tabSp:'Spillere',newGame:'Nytt spill',players:
 en:{h1:'Club play',tabGm:'Play',tabSp:'Players',newGame:'New game',players:'Players',scoring:'Scoring',timed:'Timed – games',points:'Points',minsPer:'Minutes per match',ptsPer:'Points per match',open:'Open',courts:'Courts',rounds:'Rounds',pauseL:'Break between rounds',none:'None',
  rule:'Regular games, deciding point at 40–40.',startGame:'Start game',testSound:'Test sound',resetClock:'Reset clock',nextRound:'Next round',colP:'P',colW:'W',
  fairH:'How fair is the schedule?',fairShow:'Show who has partnered whom',fairNote:'The number shows how many times two players have been partners. Red cells: never partners.',copy:'Copy results',
- clubPlayers:'Club players',clubNote:'The club roster is saved on this device. Choose who plays under Play.',emptyClub:'No players yet. Type a name above.',name:'Name',add:'Add',ver:'version',upd:'updated',selPlayers:'Select players',done:'Done',search:'Search',searchPl:'Search for player',newPl:'+ New player',all:'All',newPlName:'New player’s name',
+ clubPlayers:'Club players',teamsL:'Teams',tRandom:'Random',tMixed:'Mixed (woman + man)',needGender:k=>`${k} ${k>1?'players are':'player is'} missing gender – set it under Players.`,needMix:(w,m)=>`Mixed needs as many women as men (now ${w} women and ${m} men).`,mixCount:(w,m)=>` (${w} W + ${m} M)`,pairsH:'The pairs',redraw:'Draw again',gW:'Woman',gM:'Man',gWs:'W',gMs:'M',rMix:' (every mixed pair)',
+ clubNote:'The club roster is saved on this device. Choose who plays under Play.',emptyClub:'No players yet. Type a name above.',name:'Name',add:'Add',ver:'version',upd:'updated',selPlayers:'Select players',done:'Done',search:'Search',searchPl:'Search for player',newPl:'+ New player',all:'All',newPlName:'New player’s name',
  f_americano:['Americano','New partner every round. Everyone plays with and against everyone as evenly as possible.'],
  f_mexicano:['Mexicano','Teams are set from the standings each round: 1 and 4 vs 2 and 3. Close matches.'],
  f_lag:['Team Americano','Fixed pairs that play every other pair.'],
@@ -324,7 +338,7 @@ en:{h1:'Club play',tabGm:'Play',tabSp:'Players',newGame:'New game',players:'Play
  tieQ:'Draw – who moves up?',round:n=>`Round ${n}`,minGames:m=>`${m} min · games`,nPts:p=>`${p} points`,sitting:'Sitting out: ',
  ruleLad:'Ranked by wins, then games.',ruleMex:'The next round is set from the standings: 1 and 4 vs 2 and 3 on each court.',
  lastPlayed:'The last round has been played.',fillAll:'Enter the result on all courts first.',pickTie:'Choose who moves up after a draw.',makeRound:n=>`Create round ${n}`,
- fair:(pd,fc,rep,pairs)=>[`${pd}/${pairs}`,'pairs have been partners',`${fc}/${pairs}`,'pairs have faced each other',rep,'pairs partnered more than once'],fairSit:'rounds sitting out per player',
+ fair:(pd,fc,rep,pairs,pairsP)=>[`${pd}/${pairsP}`,'pairs have been partners',`${fc}/${pairs}`,'pairs have faced each other',rep,'pairs partnered more than once'],fairSit:'rounds sitting out per player',
  copyLine:(i,n,p,u,d,v)=>`${i}. ${n} – ${p} ${u} (${d}, ${v} wins)`,uG:'games',uP:'points',copied:'Results copied.',copyFail:'Could not copy here.',
  timeUp:'Time’s up!',stopSound:'Stop sound',pause:'Pause',resume:'Resume',start:'Start',noMore:'No more rounds',
  ofSel:(a,b)=>`${a} of ${b} selected`,noHits:'No matches.',noPlayers:'No players yet. Tap “+ New player”.',
@@ -366,6 +380,32 @@ function buildAmericano(n,per,rounds){
   }
   return {rounds:out,cost};
 }
+// Mixed Americano: hvert lag er én herre + én dame. Lag lagres som [herre, dame].
+function buildAmericanoMixed(sex,per,rounds){
+  const n=sex.length,M=range(n).filter(i=>sex[i]==='h'),W=range(n).filter(i=>sex[i]==='d');
+  const P=range(n).map(()=>Array(n).fill(0)),O=range(n).map(()=>Array(n).fill(0)),sat=Array(n).fill(0),out=[];let cost=0;
+  const pickSit=(L,k)=>shuf(L.slice()).sort((a,b)=>sat[a]-sat[b]).slice(0,k);
+  for(let r=0;r<rounds;r++){
+    const sitters=[...pickSit(M,M.length-per*2),...pickSit(W,W.length-per*2)];
+    const aM=M.filter(i=>!sitters.includes(i)),aW=W.filter(i=>!sitters.includes(i));
+    let best=null,bc=1e9;
+    for(let k=0;k<80;k++){
+      const m=shuf(aM.slice()),w=shuf(aW.slice());let ms=[],c=0;
+      for(let g=0;g<per;g++){
+        const [m1,m2]=[m[2*g],m[2*g+1]],[w1,w2]=[w[2*g],w[2*g+1]];let bm=null,bmc=1e9;
+        for(const [t1,t2] of [[[m1,w1],[m2,w2]],[[m1,w2],[m2,w1]]]){const mc=100*(P[t1[0]][t1[1]]+P[t2[0]][t2[1]])+10*(O[t1[0]][t2[0]]+O[t1[0]][t2[1]]+O[t1[1]][t2[0]]+O[t1[1]][t2[1]]);if(mc<bmc){bmc=mc;bm=[t1,t2]}}
+        ms.push(bm);c+=bmc;
+      }
+      if(c<bc){bc=c;best=ms}
+    }
+    cost+=bc;
+    for(const [t1,t2] of best){P[t1[0]][t1[1]]++;P[t1[1]][t1[0]]++;P[t2[0]][t2[1]]++;P[t2[1]][t2[0]]++;for(const a of t1)for(const b of t2){O[a][b]++;O[b][a]++}}
+    sitters.forEach(i=>sat[i]++);
+    out.push({m:best.map(([a,b])=>({a,b,sa:'',sb:''})),sit:sitters});
+  }
+  return {rounds:out,cost};
+}
+function americanoMixed(sex,per,rounds){let best=null;const t0=performance.now();while(performance.now()-t0<700){const s=buildAmericanoMixed(sex,per,rounds);if(!best||s.cost<best.cost)best=s;if(!best.cost)break}return best.rounds}
 function americano(n,per,rounds){let best=null;const t0=performance.now();while(performance.now()-t0<700){const s=buildAmericano(n,per,rounds);if(!best||s.cost<best.cost)best=s;if(!best.cost)break}return best.rounds}
 // round robin (circle method), split into waves when there are more matches than courts
 function rr(k){const a=range(k);if(k%2)a.push(-1);const m=a.length,R=[];for(let r=0;r<m-1;r++){const pr=[];for(let i=0;i<m/2;i++){const x=a[i],y=a[m-1-i];if(x>=0&&y>=0)pr.push([x,y])}R.push(pr);a.splice(1,0,a.pop())}return R}
@@ -387,16 +427,24 @@ const lagCount=(n,courts)=>{const P=Math.floor(n/2);return rr(P).reduce((s,pr)=>
 function satCounts(g){const s=Array(g.names.length).fill(0);g.rounds.forEach(r=>r.sit.forEach(i=>s[i]++));return s}
 function mexicanoRound(g){
   const n=g.names.length,per=g.per,sat=satCounts(g),order=ranked(g).map(r=>r.i);
+  if(g.mixed){
+    const first=!g.rounds.length,ord=first?shuf(order.slice()):order,pickSit=L=>shuf(L.slice()).sort((a,b)=>sat[a]-sat[b]).slice(0,L.length-per*2);
+    const M=ord.filter(i=>g.sex[i]==='h'),W=ord.filter(i=>g.sex[i]==='d'),sit=[...pickSit(M),...pickSit(W)];
+    const aM=M.filter(i=>!sit.includes(i)),aW=W.filter(i=>!sit.includes(i));
+    // nr. 1 herre + nr. 2 dame mot nr. 2 herre + nr. 1 dame på hver bane
+    return {m:range(per).map(c=>({a:[aM[2*c],aW[2*c+1]],b:[aM[2*c+1],aW[2*c]],sa:'',sb:''})),sit};
+  }
   const sitters=shuf(range(n)).sort((a,b)=>sat[a]-sat[b]).slice(0,n-per*4);
   const act=(g.rounds.length?order:shuf(order.slice())).filter(i=>!sitters.includes(i));
   return {m:range(per).map(c=>{const [r1,r2,r3,r4]=act.slice(c*4,c*4+4);return {a:[r1,r4],b:[r2,r3],sa:'',sb:''}}),sit:sitters};
 }
 const winner=m=>m.sa===''||m.sb===''?null:+m.sa>+m.sb?'a':+m.sb>+m.sa?'b':(m.w||null);
 function ladderRound(g){
+  if(!g.rounds.length&&g.mixed){const M=shuf(range(g.names.length).filter(i=>g.sex[i]==='h')),W=shuf(range(g.names.length).filter(i=>g.sex[i]==='d'));return {m:range(g.per).map(c=>({a:[M[2*c],W[2*c]],b:[M[2*c+1],W[2*c+1]],sa:'',sb:''})),sit:[]}}
   if(!g.rounds.length){const o=shuf(range(g.names.length));return {m:range(g.per).map(c=>g.fmt==='sladder'?{a:[o[c*2]],b:[o[c*2+1]],sa:'',sb:''}:{a:[o[c*4],o[c*4+1]],b:[o[c*4+2],o[c*4+3]],sa:'',sb:''}),sit:[]}}
   const prev=g.rounds[g.rounds.length-1].m,L=prev.length-1,arr=prev.map(()=>[]);
   prev.forEach((m,c)=>{const w=winner(m),W=m[w],Lo=m[w==='a'?'b':'a'];arr[Math.max(c-1,0)].push(W);arr[Math.min(c+1,L)].push(Lo)});
-  return {m:arr.map(([X,Y])=>X.length===1?{a:X,b:Y,sa:'',sb:''}:{a:[X[0],Y[0]],b:[X[1],Y[1]],sa:'',sb:''}),sit:[]};
+  return {m:arr.map(([X,Y])=>X.length===1?{a:X,b:Y,sa:'',sb:''}:g.mixed?{a:[X[0],Y[1]],b:[Y[0],X[1]],sa:'',sb:''}:{a:[X[0],Y[0]],b:[X[1],Y[1]],sa:'',sb:''}),sit:[]};
 }
 const dynamic=f=>f==='mexicano'||isLadder(f);
 
@@ -409,12 +457,21 @@ const clockAt=m=>{const d=new Date(Date.now()+m*60000);return `${d.getHours()}:$
 function renderEst(tid,per1,totalMin){
   $('est').innerHTML=t('est',{dur:fmtDur(totalMin),r:S.rounds,tid,mins:S.mins,dur1:fmtDur(per1),pts:S.pts,pause:S.pause,clock:clockAt(totalMin)});
 }
+const isMixed=f=>!isSingle(f)&&S.teams==='mixed';
+const sexCount=()=>({w:S.pick.filter(p=>S.gender[p]==='d').length,m:S.pick.filter(p=>S.gender[p]==='h').length});
+// Trekker parene til Lag-Americano. Mixed: herre + dame i hvert par.
+function drawNames(){
+  if(S.teams==='mixed'){const M=shuf(S.pick.filter(p=>S.gender[p]==='h')),W=shuf(S.pick.filter(p=>S.gender[p]==='d'));return M.flatMap((m,i)=>[m,W[i]])}
+  return shuf(S.pick.slice());
+}
+function ensureDraw(){const key=S.teams+'|'+[...S.pick].sort().join('\u0001');if(!S.draw||S.draw.key!==key){S.draw={key,names:drawNames()};save()}return S.draw.names}
 function need(f,n){
   if(f==='single')return n<3?t('need3'):'';
   if(f==='sladder')return n<4?t('need4'):n%2?t('needSl'):'';
   if(n<4)return t('need4');
   if(f==='lag'&&n%2)return t('needLag');
   if(f==='ladder'&&n%4)return t('needLad');
+  if(isMixed(f)){const miss=S.pick.filter(p=>!S.gender[p]).length;if(miss)return t('needGender',miss);const c=sexCount();if(c.w!==c.m||c.w<2)return t('needMix',c.w,c.m)}
   return '';
 }
 function renderSetup(){
@@ -424,29 +481,37 @@ function renderSetup(){
   $('sumL').textContent=sel.length?sel.join(', '):t('sumL0');
   $('openPick').textContent=sel.length?t('edit'):t('choose');
   const f=S.fmt,n=S.pick.length,pc=perCourt(f),maxC=Math.max(1,Math.floor(n/pc));
-  if(S.courts>maxC)S.courts=maxC;
-  const courts=isLadder(f)?maxC:S.courts;
+  // S.courts beholdes, så valget ikke krymper når færre spillere er valgt et øyeblikk
+  const courts=isLadder(f)?maxC:Math.min(S.courts,maxC);
   $('courts').innerHTML=range(maxC).map(i=>`<option ${i+1==courts?'selected':''}>${i+1}</option>`).join('');
   $('courts').disabled=isLadder(f);
   let full,opts;
-  if(f==='americano'){full=n<4?1:(n%4<2?n-1:n);opts=[3,4,5,6,7,8,9,10,11,12,full]}
+  const mixPer=Math.max(1,Math.min(courts,Math.floor(n/4)));
+  if(f==='americano'&&isMixed(f)){const c=sexCount();full=Math.max(1,Math.ceil(c.m*c.w/(2*mixPer)));opts=[3,4,5,6,7,8,9,10,11,12,full]}
+  else if(f==='americano'){full=n<4?1:(n%4<2?n-1:n);opts=[3,4,5,6,7,8,9,10,11,12,full]}
   else if(f==='single'){full=Math.max(1,singleCount(n,courts));opts=[...range(full).map(i=>i+1).filter(x=>x>=3),full]}
   else if(f==='lag'){full=Math.max(1,lagCount(n,courts));opts=[...range(full*2).map(i=>i+1).filter(x=>x>=3),full]}
   else{full=null;opts=[3,4,5,6,7,8,9,10,12,15]}
   opts=[...new Set(opts)].filter(x=>x>0&&(full==null||x<=(f==='lag'?full*2:full))).sort((a,b)=>a-b);
   if(!opts.includes(S.rounds))S.rounds=full||6;
-  $('rounds').innerHTML=opts.map(r=>`<option value="${r}" ${r==S.rounds?'selected':''}>${r}${r===full?(f==='lag'?t('rLag'):f==='single'?t('rSingle'):t('rAll')):f==='lag'&&r===full*2?t('rLag2'):''}</option>`).join('');
+  $('rounds').innerHTML=opts.map(r=>`<option value="${r}" ${r==S.rounds?'selected':''}>${r}${r===full?(f==='lag'?t('rLag'):f==='single'?t('rSingle'):isMixed(f)?t('rMix'):t('rAll')):f==='lag'&&r===full*2?t('rLag2'):''}</option>`).join('');
   $('mode').value=S.mode;$('mins').value=S.mins;$('pts').value=S.pts;
   const tid=S.mode==='tid';$('minsW').hidden=!tid;$('ptsW').hidden=tid;$('rule').hidden=!tid;
   const w=need(f,n),per=Math.min(courts,Math.floor(n/pc)),sit=f==='americano'||f==='mexicano'?n-per*4:0;
   const per1=roundMin(S.mode,S.mins,S.pts),totalMin=S.rounds*per1+Math.max(0,S.rounds-1)*S.pause;
-  $('count').innerHTML=w?`<span class="warn">${t('nSel',n)} – ${w}</span>`:t('count',n,per,sit);
+  const mc=isMixed(f)?sexCount():null;
+  $('count').innerHTML=w?`<span class="warn">${t('nSel',n)} – ${w}</span>`:t('count',n,per,sit)+(mc?esc(t('mixCount',mc.w,mc.m)):'');
+  $('teamsW').hidden=isSingle(f);$('teams').value=S.teams;
+  const showPairs=f==='lag'&&!w;$('pairs').hidden=!showPairs;
+  if(showPairs){const nm=ensureDraw(),pr=range(nm.length/2|0).map(i=>`<li>${esc(nm[2*i])} &amp; ${esc(nm[2*i+1])}</li>`).join('');$('pairs').innerHTML=`<h3>${t('pairsH')}<button class="mini" id="redraw">${t('redraw')}</button></h3><ol>${pr}</ol>`}
   $('pause').value=S.pause;
   $('est').hidden=!!w;
   renderEst(tid,per1,totalMin);
   $('go').disabled=!!w;
 }
 $('fmts').onclick=e=>{const b=e.target.closest('.fmt');if(!b)return;S.fmt=b.dataset.f;if(dynamic(S.fmt))S.rounds=6;else S.rounds=0;save();renderSetup()};
+$('teams').onchange=e=>{S.teams=e.target.value;save();renderSetup()};
+$('pairs').onclick=e=>{if(e.target.closest('#redraw')){S.draw=null;renderSetup()}};
 $('courts').onchange=e=>{S.courts=+e.target.value;save();renderSetup()};
 $('rounds').onchange=e=>{S.rounds=+e.target.value;save();renderSetup()};
 $('pts').onchange=e=>{S.pts=+e.target.value;save();renderSetup()};
@@ -454,12 +519,14 @@ $('mode').onchange=e=>{S.mode=e.target.value;save();renderSetup()};
 $('mins').onchange=e=>{S.mins=+e.target.value;save();renderSetup()};
 $('pause').onchange=e=>{S.pause=+e.target.value;save();renderSetup()};
 $('go').onclick=()=>{
-  const f=S.fmt,names=shuf(S.pick.slice()),n=names.length,pc=perCourt(f),courts=isLadder(f)?Math.floor(n/pc):S.courts,per=Math.min(courts,Math.floor(n/pc)),tid=S.mode==='tid';
-  const g={fmt:f,names,per,mode:S.mode,mins:S.mins,pause:S.pause,pts:tid?0:S.pts,target:S.rounds,rounds:[],timer:{r:0,left:S.mins*60000,endAt:null,warned:false,done:false}};
-  if(f==='americano')g.rounds=americano(n,per,S.rounds);
+  const f=S.fmt,names=f==='lag'?ensureDraw().slice():shuf(S.pick.slice()),n=names.length,pc=perCourt(f),courts=isLadder(f)?Math.floor(n/pc):Math.min(S.courts,Math.max(1,Math.floor(n/pc))),per=Math.min(courts,Math.floor(n/pc)),tid=S.mode==='tid';
+  const mixed=isMixed(f);
+  const g={fmt:f,names,mixed,sex:names.map(p=>S.gender[p]||''),per,mode:S.mode,mins:S.mins,pause:S.pause,pts:tid?0:S.pts,target:S.rounds,rounds:[],timer:{r:0,left:S.mins*60000,endAt:null,warned:false,done:false}};
+  if(f==='americano')g.rounds=mixed?americanoMixed(g.sex,per,S.rounds):americano(n,per,S.rounds);
   else if(f==='lag')g.rounds=lagRounds(n,courts).slice(0,S.rounds);
   else if(f==='single')g.rounds=singleRounds(n,courts).slice(0,S.rounds);
   else g.rounds=[isLadder(f)?ladderRound(g):mexicanoRound(g)];
+  if(f==='lag')S.draw=null;
   S.g=g;save();renderGame();window.scrollTo(0,0);
 };
 $('newG').onclick=()=>{stopAlarm();S.g=null;save();renderGame()};
@@ -568,13 +635,13 @@ $('roundsBox').addEventListener('click',e=>{
 function renderFair(){
   const g=S.g,n=g.names.length,P=range(n).map(()=>Array(n).fill(0)),O=range(n).map(()=>Array(n).fill(0)),sat=satCounts(g);
   g.rounds.forEach(r=>r.m.forEach(m=>{for(const t of[m.a,m.b]){P[t[0]][t[1]]++;P[t[1]][t[0]]++}for(const a of m.a)for(const b of m.b){O[a][b]++;O[b][a]++}}));
-  let pairs=0,pd=0,fc=0,rep=0;
-  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){pairs++;if(P[i][j])pd++;if(O[i][j])fc++;if(P[i][j]>1)rep++}
+  let pairs=0,pairsP=0,pd=0,fc=0,rep=0;const same=(i,j)=>g.mixed&&g.sex[i]===g.sex[j];
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){pairs++;if(O[i][j])fc++;if(same(i,j))continue;pairsP++;if(P[i][j])pd++;if(P[i][j]>1)rep++}
   const sMin=Math.min(...sat),sMax=Math.max(...sat);
-  const F=t('fair',pd,fc,rep,pairs);
+  const F=t('fair',pd,fc,rep,pairs,pairsP);
   $('fair').innerHTML=`<div><b>${F[0]}</b>${F[1]}</div><div><b>${F[2]}</b>${F[3]}</div><div><b>${F[4]}</b>${F[5]}</div>${sMax?`<div><b>${sMin===sMax?sMax:sMin+'–'+sMax}</b>${t('fairSit')}</div>`:''}`;
   const ini=s=>esc(s.slice(0,2));
-  $('mx').innerHTML=`<table class="mx"><tr><th></th>${g.names.map(x=>`<th title="${esc(x)}">${ini(x)}</th>`).join('')}</tr>${g.names.map((x,i)=>`<tr><th title="${esc(x)}">${ini(x)}</th>${g.names.map((_,j)=>i===j?'<td class="d"></td>':`<td class="${P[i][j]?'':'z'}">${P[i][j]||''}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('mx').innerHTML=`<table class="mx"><tr><th></th>${g.names.map(x=>`<th title="${esc(x)}">${ini(x)}</th>`).join('')}</tr>${g.names.map((x,i)=>`<tr><th title="${esc(x)}">${ini(x)}</th>${g.names.map((_,j)=>i===j||same(i,j)?'<td class="d"></td>':`<td class="${P[i][j]?'':'z'}">${P[i][j]||''}</td>`).join('')}</tr>`).join('')}</table>`;
 }
 $('copy').onclick=async()=>{
   const g=S.g,u=isTid()?t('uG'):t('uP');
@@ -645,7 +712,7 @@ $('tNext').onclick=()=>{
 function renderSheet(){
   const q=$('shSearch').value.trim().toLowerCase(),list=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb')).filter(p=>!q||p.toLowerCase().includes(q));
   $('shN').textContent=t('ofSel',S.pick.length,S.players.length);
-  $('shList').innerHTML=list.length?list.map(p=>`<button class="ck" data-p="${esc(p)}" aria-pressed="${S.pick.includes(p)}"><span>${esc(p)}</span></button>`).join(''):`<p class="mute" style="padding:16px 4px">${S.players.length?t('noHits'):t('noPlayers')}</p>`;
+  $('shList').innerHTML=list.length?list.map(p=>`<button class="ck" data-p="${esc(p)}" aria-pressed="${S.pick.includes(p)}"><span>${esc(p)}</span>${S.gender[p]?`<em class="gt">${S.gender[p]==='d'?t('gWs'):t('gMs')}</em>`:''}</button>`).join(''):`<p class="mute" style="padding:16px 4px">${S.players.length?t('noHits'):t('noPlayers')}</p>`;
 }
 function openSheet(){$('sheet').hidden=false;document.body.style.overflow='hidden';$('shSearch').value='';$('shAdd').hidden=true;renderSheet()}
 function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';renderSetup();renderP()}
@@ -665,9 +732,11 @@ function renderP(){
   $('pNote').hidden=true;
   const sorted=S.players.slice().sort((a,b)=>a.localeCompare(b,'nb'));
   $('pCount').textContent=S.players.length?t('nPlayers',S.players.length):t('emptyClub');
-  $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><button class="del" data-p="${esc(p)}" aria-label="${esc(t('delPl',p))}">×</button></div>`).join('');
+  $('pList').innerHTML=sorted.map(p=>`<div class="pl"><span>${esc(p)}</span><div class="gx" role="group"><button data-g="d" data-n="${esc(p)}" aria-pressed="${S.gender[p]==='d'}">${t('gW')}</button><button data-g="h" data-n="${esc(p)}" aria-pressed="${S.gender[p]==='h'}">${t('gM')}</button></div><button class="del" data-p="${esc(p)}" aria-label="${esc(t('delPl',p))}">×</button></div>`).join('');
 }
-$('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;S.players=S.players.filter(x=>x!==p);S.pick=S.pick.filter(x=>x!==p);save();renderP();renderSetup()};
+$('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.g){const n=b.dataset.n;if(S.gender[n]===b.dataset.g)delete S.gender[n];else S.gender[n]=b.dataset.g;save();renderP();renderSetup();return}
+  const p=b.dataset.p;delete S.gender[p];S.players=S.players.filter(x=>x!==p);S.pick=S.pick.filter(x=>x!==p);save();renderP();renderSetup()};
 $('pForm').onsubmit=e=>{e.preventDefault();const v=$('pName').value.trim();if(!v||S.players.includes(v))return;S.players.push(v);$('pName').value='';save();renderP();renderSetup()};
 
 applyLang();renderP();renderGame();tab(S.tab);
